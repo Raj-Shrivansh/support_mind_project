@@ -103,7 +103,7 @@ gem "pdf-reader", "~> 2.13"
 # Schema lives under `app/graphql/`. Single endpoint at POST /graphql
 # (no API versioning — GraphQL handles evolution via additive schema
 # changes rather than v1/v2 URL splits).
-gem "graphql", "~> 2.4"
+gem "graphql", "~> 2.6"
 
 # Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
 # gem "kredis"
