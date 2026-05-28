@@ -131,7 +131,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 
   # RSpec — our testing framework (replaces Minitest)
-  gem "rspec-rails", "~> 7.1"
+  gem "rspec-rails", "~> 8.0"
 
   # Test data factories — beats Rails fixtures for readability and composition
   gem "factory_bot_rails"
