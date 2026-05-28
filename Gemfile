@@ -37,7 +37,7 @@ gem "sidekiq", "~> 7.3"
 # Sidekiq server. Phase 6.7 — drives MatviewRefreshJob every 10 min.
 # Chosen over `whenever` (no separate crontab/daemon) and platform
 # schedulers (schedule lives versioned with the app, identical across envs).
-gem "sidekiq-cron", "~> 1.12"
+gem "sidekiq-cron", "~> 2.4"
 
 # Authentication — Devise gives us 70% of production auth out of the box:
 # database_authenticatable, recoverable, rememberable, trackable, confirmable, lockable.
