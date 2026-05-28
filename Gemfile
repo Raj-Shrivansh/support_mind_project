@@ -69,7 +69,7 @@ gem "ruby-openai", "~> 8.1"
 #      `.nearest_neighbors(:embedding, vec, distance: "cosine")` which
 #      4.7's RetrievalService uses to ANN-search the HNSW index.
 # Same maintainer as pgvector itself (ankane), MIT, ~no dependencies.
-gem "neighbor", "~> 0.5"
+gem "neighbor", "~> 1.1"
 
 # Phase 4.5 — TextExtractor extraction stack.
 #
