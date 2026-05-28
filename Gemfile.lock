@@ -377,8 +377,8 @@ GEM
     ruby-progressbar (1.13.0)
     ruby-rc4 (0.1.5)
     securerandom (0.4.1)
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (7.0.1)
+      activesupport (>= 7.1)
     sidekiq (7.3.9)
       base64
       connection_pool (>= 2.3.0)
@@ -481,7 +481,7 @@ DEPENDENCIES
   rspec-rails (~> 7.1)
   rubocop-rails-omakase
   ruby-openai (~> 8.1)
-  shoulda-matchers (~> 6.4)
+  shoulda-matchers (~> 7.0)
   sidekiq (~> 7.3)
   sidekiq-cron (~> 1.12)
   sprockets-rails

@@ -142,7 +142,7 @@ end
 
 group :test do
   # One-liner model + controller test matchers
-  gem "shoulda-matchers", "~> 6.4"
+  gem "shoulda-matchers", "~> 7.0"
 
   # Block external HTTP in tests — accidental real network call = failed test
   gem "webmock", "~> 3.24"
