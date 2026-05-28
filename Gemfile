@@ -31,7 +31,7 @@ gem "lucide-rails", "~> 0.7"
 gem "redis", ">= 5.0"
 
 # Background jobs via Redis
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.1"
 
 # Recurring jobs on a cron schedule, stored in Redis + processed by the
 # Sidekiq server. Phase 6.7 — drives MatviewRefreshJob every 10 min.
