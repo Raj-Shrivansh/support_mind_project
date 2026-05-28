@@ -41,7 +41,7 @@ gem "sidekiq-cron", "~> 1.12"
 
 # Authentication — Devise gives us 70% of production auth out of the box:
 # database_authenticatable, recoverable, rememberable, trackable, confirmable, lockable.
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 
 # JWT auth for the chat widget and public API. Plugs in as an additional
 # Warden strategy alongside Devise's session-cookie strategy — same User
