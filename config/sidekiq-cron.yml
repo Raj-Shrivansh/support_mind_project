@@ -1,0 +1,28 @@
+# Phase 6.7 — sidekiq-cron schedule.
+#
+# Loaded by config/initializers/sidekiq_cron.rb on Sidekiq SERVER boot
+# only (never the web process). Each entry registers a recurring job in
+# Redis; the Sidekiq server enqueues it on the cron tick.
+#
+# cron syntax: standard 5-field "minute hour day-of-month month day-of-week".
+#   "*/10 * * * *"  → every 10 minutes, on the :00/:10/:20/... boundary.
+#
+# Why 10 minutes for the matview: it's the freshness/cost trade. The
+# dashboard's multi-day trend charts (6.8/6.9) tolerate up to 10-minute
+# staleness; "today" KPIs stay live (queried off the base tables, not
+# the matview). A tighter interval buys fresher trends at more DB load;
+# 10 min is the documented Phase 6 default.
+#
+# Future entries (NOT added here, noted for discoverability):
+#   * SlaBreachDetectionJob (Phase 5.7) deferred its cron-vs-sidekiq-cron
+#     decision to deploy config. Now that sidekiq-cron is wired, adding
+#     it is a 3-line block here: `class: SlaBreachDetectionJob`,
+#     `cron: "*/2 * * * *"`, `queue: default`. Out of scope for 6.7
+#     (Phase 5 is COMPLETE); flagged for whoever activates SLA scanning
+#     in production.
+
+matview_refresh:
+  cron: "*/10 * * * *"
+  class: MatviewRefreshJob
+  queue: default
+  description: "Rebuild org_daily_stats materialized view (Phase 6.7)"

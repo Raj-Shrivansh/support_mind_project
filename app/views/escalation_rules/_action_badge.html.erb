@@ -1,0 +1,13 @@
+<%# EscalationRule action badge — what happens when the rule fires. %>
+<%
+  ac = rule.action
+  config = {
+    "create_ticket" => { color: "bg-brand-500/15 text-brand-300 border-brand-500/30", icon: "ticket",     label: "Create ticket" },
+    "notify_admin"  => { color: "bg-cy-500/15 text-cy-300 border-cy-500/30",          icon: "bell",       label: "Notify admin" },
+    "both"          => { color: "bg-em-500/15 text-em-300 border-em-500/30",          icon: "git-merge",  label: "Ticket + notify" }
+  }.fetch(ac, { color: "bg-ink-700 text-mute-400 border-ink-600", icon: "circle", label: ac.to_s.titleize })
+%>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-medium border <%= config[:color] %>">
+  <%= icon config[:icon], size: 12 %>
+  <%= config[:label] %>
+</span>

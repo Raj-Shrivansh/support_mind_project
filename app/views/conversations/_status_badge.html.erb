@@ -1,0 +1,11 @@
+<%# Conversation status badge — dark UI. %>
+<%
+  config = {
+    "active"  => "bg-em-500/15 text-em-400 border border-em-500/30",
+    "snoozed" => "bg-am-500/15 text-am-400 border border-am-500/30",
+    "closed"  => "bg-ink-700 text-mute-400 border border-ink-600",
+  }.fetch(status.to_s, "bg-ink-700 text-mute-400 border border-ink-600")
+%>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium <%= config %>">
+  <%= status.to_s.humanize %>
+</span>

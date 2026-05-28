@@ -1,0 +1,34 @@
+<%# Legacy optional proof cards. This partial is not rendered by the root page
+    today; keep it project-specific in case it is reintroduced later. %>
+
+<section class="py-20 border-t border-ink-800/80">
+  <div class="max-w-[1200px] mx-auto px-6">
+
+    <h2 class="text-[28px] font-semibold tracking-tight text-center mb-10">
+      What this build currently proves
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <% [
+        [ "A new organization can sign up, receive its own tenant scope, and use the dashboard without seeing another tenant's records.", "Auth",  "Phase 1" ],
+        [ "A visitor can start a widget conversation, post messages, and receive agent or AI replies through the same API the future widget will use.", "Chat", "Phase 2-4" ],
+        [ "Low-confidence AI responses, VIP customers, and SLA breaches can move conversations into ticket workflow.", "Escalation", "Phase 5" ]
+      ].each do |quote, name, role| %>
+        <figure class="card-elev p-6 rounded-2xl">
+          <span class="text-brand-300">
+            <%= icon "quote", size: 18 %>
+          </span>
+          <blockquote class="text-[14.5px] leading-relaxed mt-3"><%= quote %></blockquote>
+          <figcaption class="flex items-center gap-2.5 mt-5">
+            <%= avatar_for name, size: :lg %>
+            <div>
+              <div class="text-[13px] font-semibold"><%= name %></div>
+              <div class="text-[11.5px] text-mute-400"><%= role %></div>
+            </div>
+          </figcaption>
+        </figure>
+      <% end %>
+    </div>
+
+  </div>
+</section>

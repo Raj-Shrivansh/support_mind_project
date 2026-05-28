@@ -1,0 +1,13 @@
+<%# Visitor presence pill — dark UI. Replaced in-place by PresenceChannel broadcasts. %>
+<div id="conversation_<%= conversation.id %>_presence_pill"
+     class="inline-flex items-center gap-1.5 text-[11.5px] font-medium rounded-full px-2.5 py-0.5
+            <%= online ? 'bg-em-500/15 text-em-400 border border-em-500/30'
+                       : 'bg-ink-700 text-mute-400 border border-ink-600' %>">
+  <% if online %>
+    <span class="dot"></span>
+    <span><%= label %> is <span class="font-semibold text-em-300">online</span></span>
+  <% else %>
+    <span class="w-1.5 h-1.5 rounded-full bg-ink-600 inline-block"></span>
+    <span><%= label %> is <span class="font-semibold">offline</span></span>
+  <% end %>
+</div>

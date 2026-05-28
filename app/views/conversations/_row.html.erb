@@ -1,0 +1,49 @@
+<%# Conversation row — dark UI. Clicking navigates into conversation_detail frame. %>
+<li class="border-b border-ink-800/60 last:border-0">
+  <%
+    initials = conversation.customer.display_name.split(" ").first(2).map(&:first).join.upcase
+    tone = (conversation.customer.display_name.bytes.sum % 7) + 2
+    unread = conversation.respond_to?(:unread_count) ? conversation.unread_count : 0
+  %>
+  <%= link_to conversation_path(conversation),
+        class: "flex items-start gap-3 px-4 py-3.5 hover:bg-ink-800/40 transition-colors block",
+        data: { turbo_frame: "conversation_detail" } do %>
+    <span class="avatar avatar-md mt-0.5 shrink-0" data-tone="<%= tone %>"><%= initials %></span>
+
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-2 mb-0.5">
+        <span class="text-[13px] font-semibold truncate"><%= conversation.customer.display_name %></span>
+        <span class="text-[11px] text-mute-500 shrink-0">
+          <% if conversation.last_message_at %>
+            <%= time_ago_in_words(conversation.last_message_at) %>
+          <% end %>
+        </span>
+      </div>
+      <div class="text-[12.5px] text-mute-400 truncate"><%= conversation.subject %></div>
+      <div class="flex items-center gap-1.5 mt-1">
+        <%= render "status_badge", status: conversation.status %>
+        <span class="text-[11px] text-mute-500"><%= conversation.channel.humanize %></span>
+
+        <%# Phase 5.7 — SLA breach pill. Renders when the conversation
+            is past its first_response_due_at AND has no first_response_at.
+            The 5.5 model methods `sla_breached_at?` aren't predicates yet,
+            so we use inline logic for visibility — when the breach
+            detection job (5.7) flags this, agents see the pill on page
+            reload (real-time broadcast piggybacks on Phase 3.5 when a
+            ticket gets created via the EscalationRule). %>
+        <% if conversation.first_response_at.nil? &&
+              conversation.first_response_due_at.present? &&
+              conversation.first_response_due_at < Time.current %>
+          <%= tag_pill "SLA breached", :danger %>
+        <% end %>
+
+        <% if conversation.ticket.present? %>
+          <span class="text-[11px] text-am-400 font-mono">#<%= conversation.ticket.id %></span>
+        <% end %>
+        <% if unread > 0 %>
+          <span class="ml-auto h-4 w-4 rounded-full bg-brand-500 text-white text-[10px] font-bold flex items-center justify-center"><%= [unread, 9].min %></span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</li>

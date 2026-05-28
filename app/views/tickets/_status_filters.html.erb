@@ -1,0 +1,16 @@
+<%# Status filter tabs — dark UI. %>
+<%
+  options = [
+    ["All", nil], ["Open", "open"], ["In progress", "in_progress"],
+    ["Waiting", "waiting"], ["Resolved", "resolved"], ["Closed", "closed"]
+  ]
+%>
+<div class="flex items-center gap-1 flex-wrap">
+  <% options.each do |label, value| %>
+    <% active = (params[:status].presence == value) || (value.nil? && params[:status].blank?) %>
+    <%= link_to label,
+          tickets_path(status: value, priority: params[:priority], assignment: params[:assignment]),
+          data: { turbo_frame: "tickets_list" },
+          class: "tab #{active ? 'tab--active' : ''}" %>
+  <% end %>
+</div>

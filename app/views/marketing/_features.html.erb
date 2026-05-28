@@ -1,0 +1,45 @@
+<%# Features — 6 cards in a 3-column grid (md+), section header on top.
+    Each card has: 1 icon, 1 headline, 1 paragraph. No CTAs — these
+    are scannable scope-setting, not conversion points. %>
+
+<section id="product" class="py-20 scroll-mt-20">
+  <div class="max-w-[1200px] mx-auto px-6">
+
+    <%# Section header — 7-col headline + 5-col tagline alignment %>
+    <div class="grid grid-cols-12 gap-6 items-end mb-10">
+      <div class="col-span-12 md:col-span-7">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-brand-300 mb-2">
+          Product modules
+        </div>
+        <h2 class="text-[36px] font-semibold tracking-tight leading-tight">
+          The pieces SupportMind already has in the Rails app.
+        </h2>
+      </div>
+      <p class="col-span-12 md:col-span-5 text-[14px] text-mute-300 leading-relaxed">
+        The root page now reflects the actual project: tenant auth, visitor chat,
+        agent workflows, RAG knowledge sources, escalation rules, and GraphQL.
+      </p>
+    </div>
+
+    <%# Feature cards %>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <% [
+        ["building-2",      "Multi-tenant auth",      "Organizations, users, Devise sessions, JWT API auth, tenant scopes, and Pundit policies.",          "text-brand-300"],
+        ["message-square",  "Visitor widget API",     "Public session minting, visitor conversations, message posting, and thread history endpoints.",     "text-cy-300"],
+        ["radio",           "Realtime agent inbox",   "ActionCable conversation streams, ticket broadcasts, typing indicators, and presence.",             "text-em-300"],
+        ["database",        "RAG knowledge base",     "Knowledge sources, Active Storage uploads, text extraction, chunking, embeddings, and retrieval.", "text-am-300"],
+        ["shield",          "Escalation controls",    "Confidence scoring, VIP flags, SLA policies, breach detection, and escalation rules.",             "text-brand-300"],
+        ["braces",          "GraphQL API",            "Query types, mutations, auth checks, Dataloader, and dashboard aggregate reads.",                  "text-cy-300"]
+      ].each do |ico_name, title, desc, ico_color| %>
+        <div class="card-elev p-5 hover:border-brand-500/40 transition-colors">
+          <div class="w-10 h-10 rounded-lg bg-ink-700/80 border border-ink-600 flex items-center justify-center mb-4 <%= ico_color %>">
+            <%= icon ico_name, size: 18 %>
+          </div>
+          <h3 class="text-[15px] font-semibold mb-1.5"><%= title %></h3>
+          <p class="text-[13px] text-mute-400 leading-relaxed"><%= desc %></p>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+</section>

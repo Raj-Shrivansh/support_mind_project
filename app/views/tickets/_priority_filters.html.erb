@@ -1,0 +1,13 @@
+<%# Priority filter tabs — dark UI. %>
+<%
+  options = [["All", nil], ["Urgent", "urgent"], ["High", "high"], ["Normal", "normal"], ["Low", "low"]]
+%>
+<div class="flex items-center gap-1 flex-wrap">
+  <% options.each do |label, value| %>
+    <% active = (params[:priority].presence == value) || (value.nil? && params[:priority].blank?) %>
+    <%= link_to label,
+          tickets_path(status: params[:status], priority: value, assignment: params[:assignment]),
+          data: { turbo_frame: "tickets_list" },
+          class: "tab #{active ? 'tab--active' : ''}" %>
+  <% end %>
+</div>

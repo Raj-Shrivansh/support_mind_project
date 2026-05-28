@@ -1,0 +1,18 @@
+<%# Knowledge source status badge — dark UI. %>
+<%
+  st = source.status
+  config = {
+    "pending"    => "bg-ink-700 text-mute-400 border border-ink-600",
+    "processing" => "bg-brand-500/15 text-brand-300 border border-brand-500/30",
+    "ready"      => "bg-em-500/15 text-em-400 border border-em-500/30",
+    "failed"     => "bg-rs-500/15 text-rs-400 border border-rs-500/30",
+  }.fetch(st, "bg-ink-700 text-mute-400 border border-ink-600")
+  tooltip = (st == "failed" && source.error_message.present?) ? source.error_message : nil
+%>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium shrink-0 <%= config %>"
+      <%= "title=\"#{tooltip}\"".html_safe if tooltip %>>
+  <% if st == "processing" %>
+    <span class="dot mr-1.5"></span>
+  <% end %>
+  <%= st.titleize %>
+</span>

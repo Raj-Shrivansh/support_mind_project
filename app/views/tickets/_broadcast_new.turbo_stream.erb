@@ -1,0 +1,8 @@
+<%# Phase 3.5 — payload broadcast on Ticket#after_create_commit.
+    Prepends a new row to the tickets index list so the freshest ticket
+    appears at the top of the queue without a refresh. The target id is
+    set on the <ul> in tickets/_list.html.erb. %>
+
+<%= turbo_stream.prepend "org_#{ticket.organization_id}_tickets_list",
+                          partial: "tickets/row",
+                          locals: { ticket: ticket } %>

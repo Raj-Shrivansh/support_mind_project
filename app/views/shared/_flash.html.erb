@@ -1,0 +1,29 @@
+<%# Flash notifications — rendered inside layouts.
+    Dark-first toast-style banners. Auto-dismisses via Stimulus auto_hide controller. %>
+
+<% flash.each do |type, message| %>
+  <% next if message.blank? %>
+  <%
+    config = case type.to_s
+    when "notice", "success"
+      { bg: "bg-em-500/10 border-em-500/30", icon: "check-circle", icon_color: "text-em-400" }
+    when "alert", "error"
+      { bg: "bg-rs-500/10 border-rs-500/30", icon: "alert-octagon", icon_color: "text-rs-400" }
+    when "warning"
+      { bg: "bg-am-500/10 border-am-500/30", icon: "alert-circle", icon_color: "text-am-400" }
+    else
+      { bg: "bg-ink-800 border-ink-700", icon: "info", icon_color: "text-mute-300" }
+    end
+  %>
+  <div class="flex items-start gap-2.5 border rounded-xl p-3 pr-2 shadow-pop animate-slide-up <%= config[:bg] %>"
+       data-controller="auto-hide"
+       data-auto-hide-delay-value="5000"
+       role="alert">
+    <%= icon config[:icon], size: 16, class: "mt-0.5 shrink-0 #{config[:icon_color]}" %>
+    <p class="flex-1 text-[13px] text-mute-100 leading-snug"><%= message %></p>
+    <button class="p-1 -mr-1 -mt-1 rounded hover:bg-ink-700 transition-colors"
+            data-action="click->auto-hide#dismiss">
+      <%= icon "x", size: 14, class: "text-mute-400" %>
+    </button>
+  </div>
+<% end %>

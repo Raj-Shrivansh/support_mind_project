@@ -1,0 +1,114 @@
+<%# Escalation rule form — dark UI. Shared between new + edit. %>
+<%= form_with model: rule, local: true,
+      class: "card p-5 space-y-5",
+      data: {
+        controller: "escalation-rule-trigger-picker",
+        "escalation-rule-trigger-picker-selected-trigger-value": rule.trigger_type.to_s.presence || "low_confidence"
+      } do |f| %>
+
+  <% if rule.errors.any? %>
+    <div class="rounded-lg bg-rs-500/10 border border-rs-500/30 p-3 text-[13px] text-rs-300">
+      <p class="font-medium"><%= pluralize(rule.errors.count, "error") %> prevented this rule from being saved:</p>
+      <ul class="mt-2 list-disc list-inside space-y-0.5 text-rs-400">
+        <% rule.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%# Name %>
+  <div>
+    <%= f.label :name, "Name", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.text_field :name,
+          placeholder: "e.g. Escalate when AI confidence drops",
+          required: true,
+          class: "w-full h-9 px-3 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none transition-colors" %>
+    <p class="text-[11.5px] text-mute-500 mt-1">A short label admins (and the audit log) will recognize.</p>
+  </div>
+
+  <%# Trigger type — card picker %>
+  <div>
+    <span class="block text-[12.5px] font-medium text-mute-300 mb-2">Trigger</span>
+    <div class="grid grid-cols-2 gap-3">
+      <% [
+        { value: "low_confidence",    icon: "alert-triangle", label: "Low confidence",    desc: "AI's reply scored below threshold" },
+        { value: "repeated_fallback", icon: "rotate-cw",      label: "Repeated fallback", desc: "AI fell back N times in a row" },
+        { value: "vip_customer",      icon: "star",           label: "VIP customer",      desc: "Visitor is flagged VIP" },
+        { value: "sla_breach",        icon: "timer-off",      label: "SLA breach",        desc: "Past first-response deadline" }
+      ].each do |opt| %>
+        <label class="relative flex cursor-pointer rounded-lg border border-ink-700 bg-ink-800 p-3 hover:border-ink-600 transition-colors has-[:checked]:border-brand-500/60 has-[:checked]:bg-brand-500/5"
+               data-escalation-rule-trigger-picker-target="option">
+          <%= f.radio_button :trigger_type, opt[:value],
+                class: "sr-only",
+                data: { action: "change->escalation-rule-trigger-picker#triggerChanged" } %>
+          <div class="flex flex-col gap-1">
+            <%= icon opt[:icon], size: 16, class: "text-mute-300" %>
+            <span class="text-[12px] font-semibold text-mute-100"><%= opt[:label] %></span>
+            <span class="text-[11px] text-mute-500"><%= opt[:desc] %></span>
+          </div>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Threshold — rendered ONCE, with Stimulus driving:
+      - container visibility (shown for low_confidence + repeated_fallback,
+        hidden for vip_customer + sla_breach)
+      - the input's `step` / `min` / `max` attributes (decimal vs integer)
+      - label + helper text (swapped between confidence/count copy)
+      Rendering one input avoids the "both panels submit" bug where two
+      <input name="escalation_rule[threshold]"> elements would race. %>
+  <div data-escalation-rule-trigger-picker-target="thresholdPanel" class="hidden">
+    <label for="escalation_rule_threshold" class="block text-[12.5px] font-medium text-mute-300 mb-1.5">
+      <span data-escalation-rule-trigger-picker-target="thresholdLabel">Threshold</span>
+    </label>
+    <%= f.number_field :threshold,
+          placeholder: "",
+          class: "w-full h-9 px-3 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none transition-colors tabular-nums",
+          data: { "escalation-rule-trigger-picker-target": "thresholdInput" } %>
+    <p class="text-[11.5px] text-mute-500 mt-1" data-escalation-rule-trigger-picker-target="thresholdHelp"></p>
+  </div>
+
+  <div data-escalation-rule-trigger-picker-target="noThresholdPanel" class="hidden">
+    <div class="rounded-md border border-ink-700 bg-ink-800/40 p-2.5 text-[12px] text-mute-400 flex items-center gap-2">
+      <%= icon "info", size: 14, class: "shrink-0 text-mute-500" %>
+      This trigger fires unconditionally — no threshold to configure.
+    </div>
+  </div>
+
+  <%# Action %>
+  <div>
+    <%= f.label :action, "Action", class: "block text-[12.5px] font-medium text-mute-300 mb-2" %>
+    <%= f.select :action,
+          [
+            ["Create a ticket (escalate to human agent)",  "create_ticket"],
+            ["Notify admin (log + future Phase 6 notification)", "notify_admin"],
+            ["Both — create ticket AND notify admin",     "both"]
+          ],
+          {},
+          class: "w-full h-9 px-3 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 focus:border-brand-500/60 outline-none transition-colors" %>
+  </div>
+
+  <%# Description %>
+  <div>
+    <%= f.label :description, "Description (optional)", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.text_area :description, rows: 3,
+          placeholder: "Optional admin note explaining why this rule exists.",
+          class: "w-full px-3 py-2.5 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none resize-y transition-colors leading-relaxed" %>
+  </div>
+
+  <%# Active checkbox %>
+  <div class="flex items-center gap-2 pt-2 border-t border-ink-800">
+    <%= f.check_box :active, class: "h-4 w-4 rounded border-ink-600 bg-ink-800 text-brand-500 focus:ring-brand-500" %>
+    <%= f.label :active, "Active — this rule fires when conditions match", class: "text-[12.5px] text-mute-300" %>
+  </div>
+
+  <%# Footer actions %>
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-800">
+    <%= link_to "Cancel", escalation_rules_path,
+          class: "h-8 px-3 rounded-md text-[13px] font-medium text-mute-400 hover:text-mute-200 transition-colors" %>
+    <%= f.submit submit_label,
+          class: "h-9 px-4 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold transition-colors cursor-pointer" %>
+  </div>
+<% end %>

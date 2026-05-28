@@ -1,0 +1,111 @@
+<%# Conversation right-sidebar — dark UI. %>
+<div class="p-4 space-y-4">
+
+  <%# Customer %>
+  <div class="card p-4" data-testid="customer-card">
+    <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Customer</div>
+    <% cust = conversation.customer %>
+    <div class="flex items-center gap-2.5 mb-3">
+      <%= avatar_for cust.display_name, size: :md %>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[12.5px] font-medium truncate"><%= cust.display_name %></span>
+          <%# Phase 5.4 — VIP pill. Visible to everyone in the org so
+              agents see the status; only admins can toggle (button below). %>
+          <% if cust.vip? %>
+            <%= tag_pill "VIP", :warn %>
+          <% end %>
+        </div>
+        <% if cust.email.present? %>
+          <div class="text-[11px] text-mute-400 truncate"><%= cust.email %></div>
+        <% else %>
+          <div class="text-[11px] text-mute-500 italic">Anonymous visitor</div>
+        <% end %>
+      </div>
+    </div>
+    <dl class="space-y-2 text-[12px]">
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Visitor ID</dt>
+        <dd class="text-mute-200 font-mono text-[11px]"><%= cust.visitor_uuid.first(8) %>…</dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">First seen</dt>
+        <dd class="text-mute-200 text-[11px]"><%= cust.created_at.strftime("%b %-d, %Y") %></dd>
+      </div>
+    </dl>
+
+    <%# Phase 5.4 — VIP toggle. Admin-only; the policy gate hides the
+        button from agents entirely (so they never see a button that
+        would 403). Renders one of two buttons depending on current
+        state — explicit intent, mirrors assign/unassign UX. %>
+    <% if policy(cust).mark_vip? %>
+      <% if cust.vip? %>
+        <%= button_to unmark_vip_customer_path(cust), method: :patch,
+              form: { class: "mt-3" },
+              class: "w-full h-8 rounded-md text-[12px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-300 transition-colors" do %>
+          Unmark as VIP
+        <% end %>
+      <% else %>
+        <%= button_to mark_vip_customer_path(cust), method: :patch,
+              form: { class: "mt-3" },
+              class: "w-full h-8 rounded-md text-[12px] font-medium bg-am-500/15 border border-am-500/30 hover:border-am-500/60 text-am-300 transition-colors" do %>
+          Mark as VIP
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Conversation meta %>
+  <div class="card p-4">
+    <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Conversation</div>
+    <dl class="space-y-2.5 text-[12px]">
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">ID</dt>
+        <dd class="text-mute-200 font-mono">#<%= conversation.id %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Channel</dt>
+        <dd class="text-mute-200"><%= conversation.channel.humanize %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Status</dt>
+        <dd><%= render "status_badge", status: conversation.status %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Started</dt>
+        <dd class="text-mute-200 font-mono text-[11px]"><%= conversation.started_at.strftime("%b %-d, %H:%M") %></dd>
+      </div>
+      <% if conversation.last_message_at %>
+        <div class="flex items-center justify-between">
+          <dt class="text-mute-400">Last msg</dt>
+          <dd class="text-mute-200 text-[11px]"><%= time_ago_in_words(conversation.last_message_at) %> ago</dd>
+        </div>
+      <% end %>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Assigned</dt>
+        <dd class="text-mute-200 text-[11.5px]">
+          <%= conversation.assigned_user&.display_name || content_tag(:span, "Unassigned", class: "text-mute-500 italic") %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <%# Linked ticket %>
+  <% if conversation.ticket.present? %>
+    <% t = conversation.ticket %>
+    <div class="card p-4">
+      <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Linked Ticket</div>
+      <div class="text-[12.5px] font-medium mb-2">
+        <span class="font-mono text-mute-400">#<%= t.id %></span>
+        <span class="ml-1 text-mute-100"><%= t.subject %></span>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <%= render "tickets/status_badge", status: t.status %>
+        <%= render "tickets/priority_badge", priority: t.priority %>
+      </div>
+      <%= link_to "View ticket →", ticket_path(t),
+            class: "block w-full h-8 rounded-md text-center text-[12.5px] font-medium bg-ink-800 border border-ink-700 hover:border-am-500/40 text-am-300 transition-colors flex items-center justify-center" %>
+    </div>
+  <% end %>
+
+</div>

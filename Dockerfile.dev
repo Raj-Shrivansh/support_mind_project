@@ -1,0 +1,61 @@
+# Development Dockerfile for SupportMind AI
+#
+# Strategy: this image contains the OS + system libs + Ruby toolchain.
+# Gems are NOT baked in — they install on first container start into a
+# named volume (bundle_cache). This means:
+#   - Build is small and rarely changes (DNS issues during builds are avoided)
+#   - Adding a gem only needs a container restart, not a rebuild
+# Production uses the multi-stage ./Dockerfile (bakes gems for immutability).
+
+FROM ruby:3.3-slim
+
+# --- System dependencies --------------------------------------------------
+# build-essential, libpq-dev: needed to compile the `pg` gem
+# git:               some gems install from git sources
+# libyaml-dev:       psych (YAML) needs it on slim images
+# postgresql-client-16: gives us `psql`, `pg_dump` inside the container.
+#   Phase 6.7 — PINNED to major version 16 to MATCH the `db` service
+#   (postgres:16). The base image (Debian trixie) ships postgresql-client-17
+#   by default, whose pg_dump emits `SET transaction_timeout = 0;` — a
+#   parameter PG16 servers reject, breaking `db:test:prepare` when it
+#   replays structure.sql. Client tools must match the server major
+#   version. We pull 16 from the official PGDG apt repo.
+# libvips:           Active Storage image variants
+# libjemalloc2:      better memory allocator for Ruby (~20% lower RSS)
+# curl:              healthchecks and downloads
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential \
+      ca-certificates \
+      curl \
+      git \
+      gnupg \
+      libjemalloc2 \
+      libpq-dev \
+      libvips \
+      libyaml-dev \
+      pkg-config \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+         -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo $VERSION_CODENAME)-pgdg main" \
+         > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update -qq \
+    && apt-get install --no-install-recommends -y postgresql-client-16 \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+ENV RAILS_ENV=development \
+    BUNDLE_PATH=/usr/local/bundle \
+    BUNDLE_JOBS=1 \
+    BUNDLE_RETRY=5 \
+    LANG=C.UTF-8 \
+    LD_PRELOAD=libjemalloc.so.2
+
+WORKDIR /app
+
+# Note: no `bundle install` here. compose's `command` calls it at startup,
+# writing into BUNDLE_PATH which is a named volume — persisted across
+# container restarts.
+
+EXPOSE 3000
+CMD ["bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]

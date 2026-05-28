@@ -1,0 +1,10 @@
+<%# Phase 3.5 — payload broadcast on Ticket#after_update_commit (when status
+    or assigned_user_id changed). Replaces the existing row in-place — Turbo
+    silently no-ops if the target doesn't exist on the page (e.g. a tab
+    whose filter currently excludes this ticket), which is the desired
+    behavior: status/assignment changes that don't match a tab's filter
+    simply don't appear there. %>
+
+<%= turbo_stream.replace "ticket_row_#{ticket.id}",
+                         partial: "tickets/row",
+                         locals: { ticket: ticket } %>

@@ -1,0 +1,20 @@
+<%# Reply composer — dark UI. %>
+<div data-controller="typing-form"
+     data-typing-form-conversation-id-value="<%= conversation.id %>">
+  <%= form_with url: conversation_messages_path(conversation), method: :post,
+        class: "flex flex-col gap-2" do |f| %>
+    <%= text_area_tag "message[body]", nil,
+          rows: 3,
+          placeholder: "Type your reply…",
+          required: true,
+          class: "w-full px-3 py-2.5 rounded-lg bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none resize-none transition-colors leading-relaxed",
+          data: { action: "input->typing-form#typed" } %>
+    <div class="flex items-center justify-between">
+      <span class="text-[11.5px] text-mute-500">
+        Sent as <span class="text-mute-300 font-medium"><%= current_user.display_name %></span>
+      </span>
+      <%= f.submit "Send reply",
+            class: "h-8 px-4 rounded-md bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold transition-colors cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

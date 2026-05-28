@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="h-full">
+  <head>
+    <title><%= content_for(:title) || "SupportMind AI" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <%# Phase 4.5.1 — icons are server-rendered SVG via UiHelper#icon. %>
+    <script>
+      (function(){ try { var t = localStorage.getItem('sm:theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch(e){} })();
+    </script>
+  </head>
+
+  <body class="font-sans antialiased text-mute-100 bg-ink-900 selection:bg-brand-500/40 h-full">
+    <div class="min-h-screen flex bg-ink-900">
+
+      <%# ── Left: form pane ───────────────────────────────────────────────── %>
+      <div class="flex-1 flex flex-col p-6 md:p-12">
+        <header class="flex items-center justify-between">
+          <%= link_to root_path, class: "lg:hidden flex items-center gap-2" do %>
+            <span class="w-8 h-8 rounded-md bg-gradient-to-br from-brand-500 to-cy-500 flex items-center justify-center text-white">
+              <%= icon "sparkles", size: 16 %>
+            </span>
+            <span class="text-[15px] font-semibold">SupportMind</span>
+          <% end %>
+          <span class="hidden lg:block"></span>
+          <%= content_for :auth_header_link %>
+        </header>
+
+        <div class="flex-1 flex items-center justify-center">
+          <div class="w-full max-w-[420px]">
+            <%= render "shared/flash" %>
+            <%= yield %>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-center gap-4 text-[11.5px] text-mute-500">
+          <%= link_to "Home", root_path, class: "hover:text-mute-300" %>
+          <span>·</span>
+          <span>Status</span>
+          <span>·</span>
+          <span>Security</span>
+        </footer>
+      </div>
+
+      <%# ── Right: brand panel (extracted in 4.5.3) ── %>
+      <%= render "shared/brand_panel" %>
+    </div>
+  </body>
+</html>

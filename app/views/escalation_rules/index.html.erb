@@ -1,0 +1,121 @@
+<%# Escalation Rules index — dark UI, card grid.
+    Shows every rule for the current org, active first. Active toggle +
+    edit/delete are admin-only (Pundit gates the actions; the buttons
+    just hide the affordance). %>
+
+<% content_for :title, "Escalation Rules · SupportMind" %>
+<% breadcrumb "Escalation Rules" %>
+
+<div class="space-y-5">
+
+  <%# Header %>
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="text-[16px] font-semibold mb-1">Escalation Rules</h1>
+      <p class="text-[13px] text-mute-400 max-w-2xl">
+        Declarative "WHEN X THEN Y" rules. AutoEscalator reads these on every AI reply,
+        and SlaBreachDetectionJob reads them on every scan — changes take effect immediately.
+      </p>
+    </div>
+    <% if policy(EscalationRule.new(organization: Current.organization)).create? %>
+      <%= link_to new_escalation_rule_path,
+            class: "shrink-0 h-9 px-4 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors" do %>
+        <%= icon "plus", size: 14 %> New rule
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Empty state %>
+  <% if @rules.empty? %>
+    <div class="card flex flex-col items-center justify-center py-20 text-center gap-3">
+      <%= icon "shield-alert", size: 24, class: "text-ink-700" %>
+      <p class="text-[14px] font-medium text-mute-200">No escalation rules yet</p>
+      <p class="text-[13px] text-mute-400 max-w-xs">
+        Define when the AI should hand off to a human — by low confidence, repeated fallbacks,
+        VIP customers, or SLA breach.
+      </p>
+      <% if policy(EscalationRule.new(organization: Current.organization)).create? %>
+        <%= link_to "Add your first rule", new_escalation_rule_path,
+              class: "mt-2 h-9 px-4 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold transition-colors" %>
+      <% end %>
+    </div>
+
+  <%# Rule cards grid %>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <% @rules.each do |rule| %>
+        <div class="card p-4 flex flex-col gap-3 hover:border-ink-600 transition-colors <%= "opacity-60" unless rule.active? %>">
+
+          <%# Header row %>
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[13px] font-semibold truncate"><%= rule.name %></div>
+              <div class="flex items-center gap-1.5 mt-1.5">
+                <%= render "trigger_badge", rule: rule %>
+                <%= render "action_badge",  rule: rule %>
+              </div>
+            </div>
+
+            <%# Active / inactive pill — toggleable via the action button below %>
+            <% if rule.active? %>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium border bg-em-500/15 text-em-400 border-em-500/30">
+                <span class="dot dot-live mr-1.5"></span>
+                Active
+              </span>
+            <% else %>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium border bg-ink-700 text-mute-400 border-ink-600">
+                Inactive
+              </span>
+            <% end %>
+          </div>
+
+          <%# Threshold row (only meaningful for triggers that use one) %>
+          <% if rule.threshold.present? %>
+            <div class="text-[12px] text-mute-400 border border-ink-700/60 rounded px-2 py-1 bg-ink-800/40">
+              <span class="text-mute-500">Threshold:</span>
+              <span class="text-mute-200 font-medium tabular-nums ml-1">
+                <% if rule.trigger_low_confidence? %>
+                  <%= number_to_percentage(rule.threshold * 100, precision: 0) %>
+                <% else %>
+                  <%= rule.threshold.to_i %> in a row
+                <% end %>
+              </span>
+            </div>
+          <% end %>
+
+          <%# Description %>
+          <% if rule.description.present? %>
+            <p class="text-[12px] text-mute-500 leading-relaxed line-clamp-2">
+              <%= rule.description %>
+            </p>
+          <% end %>
+
+          <%# Actions %>
+          <div class="flex items-center gap-2 pt-1 border-t border-ink-800">
+            <% if policy(rule).update? %>
+              <%= button_to toggle_escalation_rule_path(rule), method: :patch,
+                    class: "h-7 px-2.5 rounded-md text-[12px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-300 transition-colors cursor-pointer",
+                    form: { class: "inline" } do %>
+                <%= icon (rule.active? ? "pause-circle" : "play-circle"), size: 12, class: "inline mr-1" %>
+                <%= rule.active? ? "Deactivate" : "Activate" %>
+              <% end %>
+              <%= link_to edit_escalation_rule_path(rule),
+                    class: "h-7 px-2.5 rounded-md text-[12px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-300 transition-colors flex items-center" do %>
+                <%= icon "edit-3", size: 12, class: "mr-1" %> Edit
+              <% end %>
+            <% end %>
+            <% if policy(rule).destroy? %>
+              <%= button_to escalation_rule_path(rule), method: :delete,
+                    class: "ml-auto h-7 px-2.5 rounded-md text-[12px] font-medium bg-rs-500/10 border border-rs-500/20 hover:border-rs-500/40 text-rs-400 transition-colors cursor-pointer",
+                    form: { class: "inline", data: { turbo_confirm: "Delete rule \"#{rule.name}\"?" } } do %>
+                <%= icon "trash-2", size: 12, class: "inline mr-1" %> Delete
+              <% end %>
+            <% end %>
+          </div>
+
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+</div>

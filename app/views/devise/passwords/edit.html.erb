@@ -1,0 +1,45 @@
+<%# Reset password — dark UI matching auth layout. %>
+<% content_for :title, "Set new password · SupportMind" %>
+
+<div class="w-full max-w-sm mx-auto">
+  <div class="mb-8 text-center">
+    <div class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-brand-500/20 border border-brand-500/30 mb-4">
+      <%= icon "lock-keyhole", size: 20, class: "text-brand-300" %>
+    </div>
+    <h1 class="text-[22px] font-semibold tracking-tight">Set a new password</h1>
+    <p class="text-[13.5px] text-mute-400 mt-1">Choose a strong password for your account.</p>
+  </div>
+
+  <%= form_for resource, as: resource_name, url: password_path(resource_name),
+        html: { method: :put, class: "space-y-4" } do |f| %>
+
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= f.hidden_field :reset_password_token %>
+
+    <div>
+      <%= form_field label: "New password" do %>
+        <%= f.password_field :password, autofocus: true, autocomplete: "new-password",
+              required: true,
+              placeholder: "••••••••",
+              class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+      <% end %>
+      <% if @minimum_password_length %>
+        <p class="text-[11.5px] text-mute-500 mt-1">Minimum <%= @minimum_password_length %> characters.</p>
+      <% end %>
+    </div>
+
+    <%= form_field label: "Confirm password" do %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password",
+            required: true,
+            placeholder: "••••••••",
+            class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+    <% end %>
+
+    <%= f.submit "Change password",
+          class: "w-full h-11 rounded-xl bg-brand-500 hover:bg-brand-400 text-white text-[14px] font-semibold transition-colors cursor-pointer mt-2" %>
+  <% end %>
+
+  <p class="text-center text-[12.5px] text-mute-500 mt-6">
+    <%= link_to "Back to sign in", new_user_session_path, class: "text-brand-300 hover:underline" %>
+  </p>
+</div>

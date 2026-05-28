@@ -1,0 +1,33 @@
+<%# State-machine-driven action buttons — dark UI. %>
+
+<div class="flex flex-wrap items-center gap-1.5">
+  <% btn_p = "h-8 px-3 rounded-md text-[12.5px] font-semibold bg-brand-500 hover:bg-brand-400 text-white transition-colors cursor-pointer"
+     btn_s = "h-8 px-3 rounded-md text-[12.5px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-200 transition-colors cursor-pointer" %>
+  <% case ticket.status %>
+  <% when "open" %>
+    <%= button_to "Start working", transition_ticket_path(ticket, to: :in_progress),
+          method: :patch, class: btn_p, form: { class: "inline" } %>
+
+  <% when "in_progress" %>
+    <%= button_to "Mark resolved", transition_ticket_path(ticket, to: :resolved),
+          method: :patch, class: btn_p, form: { class: "inline" } %>
+    <%= button_to "Waiting on customer", transition_ticket_path(ticket, to: :waiting),
+          method: :patch, class: btn_s, form: { class: "inline" } %>
+
+  <% when "waiting" %>
+    <%= button_to "Resume", transition_ticket_path(ticket, to: :in_progress),
+          method: :patch, class: btn_p, form: { class: "inline" } %>
+    <%= button_to "Mark resolved", transition_ticket_path(ticket, to: :resolved),
+          method: :patch, class: btn_s, form: { class: "inline" } %>
+
+  <% when "resolved" %>
+    <%= button_to "Close", transition_ticket_path(ticket, to: :closed),
+          method: :patch, class: btn_p, form: { class: "inline" } %>
+    <%= button_to "Reopen", transition_ticket_path(ticket, to: :in_progress),
+          method: :patch, class: btn_s, form: { class: "inline" } %>
+
+  <% when "closed" %>
+    <%= button_to "Reopen", transition_ticket_path(ticket, to: :in_progress),
+          method: :patch, class: btn_p, form: { class: "inline" } %>
+  <% end %>
+</div>

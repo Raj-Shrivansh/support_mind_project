@@ -1,0 +1,18 @@
+<%# Devise shared links — dark UI. Rendered on auth pages as secondary nav links. %>
+<div class="mt-5 space-y-1.5 text-center text-[12.5px] text-mute-500">
+  <% if controller_name != "sessions" %>
+    <%= link_to "Sign in instead", new_user_session_path, class: "text-brand-300 hover:underline block" %>
+  <% end %>
+  <% if devise_mapping.registerable? && controller_name != "registrations" %>
+    <%= link_to "Create an account", new_user_registration_path, class: "text-brand-300 hover:underline block" %>
+  <% end %>
+  <% if devise_mapping.recoverable? && controller_name != "passwords" && controller_name != "registrations" %>
+    <%= link_to "Forgot your password?", new_user_password_path, class: "text-brand-300 hover:underline block" %>
+  <% end %>
+  <% if devise_mapping.confirmable? && controller_name != "confirmations" %>
+    <%= link_to "Resend confirmation", new_user_confirmation_path, class: "text-mute-400 hover:underline block" %>
+  <% end %>
+  <% if devise_mapping.lockable? && resource_class.unlock_strategy_enabled?(:email) && controller_name != "unlocks" %>
+    <%= link_to "Unlock account", new_user_unlock_path, class: "text-mute-400 hover:underline block" %>
+  <% end %>
+</div>

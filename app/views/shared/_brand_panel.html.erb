@@ -1,0 +1,72 @@
+<%# Phase 4.5.3 — Auth-page brand panel.
+    The dark-glow column shown on the right side of split-screen auth pages
+    (login, signup, forgot password). Extracted from layouts/auth.html.erb
+    so it can be (a) rendered from other contexts in the future (an
+    onboarding step, a marketing thanks page), (b) tested in isolation,
+    (c) scanned independently from the rest of the layout.
+
+    Content: brand mark + testimonial quote + a "live activity" card with
+    aspirational numbers. No locals — entirely static for now. When we have
+    real customer testimonials worth quoting, this becomes the right place
+    to add a `quote:` / `author:` local. %>
+
+<div class="hidden lg:flex flex-col w-1/2 p-12 bg-aurora border-l border-ink-800 relative overflow-hidden">
+  <div class="absolute inset-0 bg-grid opacity-30"></div>
+
+  <div class="relative flex flex-col h-full">
+
+    <%# Brand mark — links to root (marketing page, post-4.5.2). %>
+    <%= link_to root_path, class: "flex items-center gap-2" do %>
+      <span class="w-9 h-9 rounded-md bg-gradient-to-br from-brand-500 to-cy-500 flex items-center justify-center text-white">
+        <%= icon "sparkles", size: 18 %>
+      </span>
+      <span class="text-[16px] font-semibold">SupportMind</span>
+    <% end %>
+
+    <%# Testimonial. Uses avatar_for so the tone matches everywhere "Maya R."
+        appears (testimonials section on the marketing page, etc.). %>
+    <div class="mt-auto pt-20">
+      <%= tag_pill "✦ Why teams switch", :ai %>
+      <h2 class="text-[36px] font-semibold tracking-tight leading-tight mt-3 max-w-[440px]">
+        "Day one, the AI handled refunds, password resets, and order tracking. We slept that night."
+      </h2>
+      <div class="flex items-center gap-3 mt-5">
+        <%= avatar_for "Maya R.", size: :lg %>
+        <div>
+          <div class="text-[13.5px] font-semibold">Maya R.</div>
+          <div class="text-[12px] text-mute-400">Head of Support · Parabola</div>
+        </div>
+      </div>
+    </div>
+
+    <%# Live-activity card — aspirational numbers; will wire to real
+        aggregates when we have customers to pull from. %>
+    <div class="card-elev rounded-2xl p-4 mt-10 max-w-[420px]">
+      <div class="flex items-center gap-2 mb-2.5">
+        <span class="w-7 h-7 rounded-md bg-brand-500/[0.20] flex items-center justify-center text-brand-300">
+          <%= icon "sparkles", size: 14 %>
+        </span>
+        <span class="text-[12.5px] font-semibold">Auto-resolved 1,284 tickets · last week</span>
+        <span class="dot dot-live ml-auto"></span>
+      </div>
+      <div class="flex items-center gap-1.5 mb-3">
+        <%= tag_pill "+22% vs prev", :ok %>
+        <%= tag_pill "CSAT 4.81",    :ai %>
+        <%= tag_pill "FRT 1m 42s",   :cyan %>
+      </div>
+
+      <%# Inline sparkline SVG. Stays inline (not a partial) because the
+          path is hand-tuned for this specific card. When charts get a
+          real abstraction in 4.5.5, swap for `<%%= render "shared/sparkline", ... %%>`. %>
+      <svg viewBox="0 0 240 48" preserveAspectRatio="none" class="w-full h-12 block text-brand-400">
+        <path d="M0,38 Q24,30 48,24 Q72,18 96,16 Q120,14 144,10 Q168,6 192,4 Q216,2 240,0 L240,48 L0,48 Z" fill="currentColor" opacity=".14"/>
+        <path d="M0,38 Q24,30 48,24 Q72,18 96,16 Q120,14 144,10 Q168,6 192,4 Q216,2 240,0" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <p class="text-[11.5px] font-mono text-mute-500 mt-auto pt-12">
+      SOC 2 Type II · HIPAA ready · GDPR · EU &amp; US data residency
+    </p>
+
+  </div>
+</div>

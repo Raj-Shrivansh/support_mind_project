@@ -1,0 +1,75 @@
+<%# Marketing nav — sticky 56px top bar.
+    Logo + section links + Sign in / Start free CTAs.
+    "Sign in" goes to Devise's sessions#new; "Start free" goes to
+    registrations#new. Both routes pre-date 4.5.2 — no auth changes
+    needed for the marketing site to function. %>
+
+<style>
+  .marketing-mobile-nav { display: flex; }
+  .marketing-nav-sign-in { white-space: nowrap; }
+  .marketing-start-link { white-space: nowrap; }
+  @media (min-width: 768px) {
+    .marketing-mobile-nav { display: none; }
+  }
+</style>
+
+<nav class="sticky top-0 z-40 backdrop-blur-md bg-ink-900/80 border-b border-ink-800/60">
+  <div class="max-w-[1200px] mx-auto px-6 h-14 flex items-center gap-6">
+
+    <%# Logo — links to root (this page); the gradient square + wordmark
+        is the same brand mark used in the auth layout. %>
+    <%= link_to root_path, class: "flex items-center gap-2 shrink-0" do %>
+      <span class="w-8 h-8 rounded-md bg-gradient-to-br from-brand-500 to-cy-500 flex items-center justify-center text-white">
+        <%= icon "sparkles", size: 16 %>
+      </span>
+      <span class="text-[15px] font-semibold tracking-tight">SupportMind</span>
+      <%= tag_pill "AI", :ai %>
+    <% end %>
+
+    <%# Section links — one-page anchors for the public landing page. %>
+    <ul class="hidden md:flex items-center gap-1 ml-2">
+      <% [
+        ["Product", "#product"],
+        ["Solutions", "#solutions"],
+        ["Workflow", "#workflow"],
+        ["Pricing", "#pricing"],
+        ["Docs", "#docs"]
+      ].each do |label, href| %>
+        <li>
+          <a href="<%= href %>" class="px-2.5 py-1.5 rounded-md text-[13px] text-mute-300 hover:text-mute-100 hover:bg-ink-800 transition-colors">
+            <%= label %>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+
+    <%# CTAs — Sign in routes to Devise sessions; Start free to registrations. %>
+    <div class="ml-auto flex items-center gap-2">
+      <%= link_to "Sign in",
+            new_user_session_path,
+            class: "marketing-nav-sign-in text-[13px] text-mute-300 hover:text-mute-100 px-2.5 py-1.5 transition-colors whitespace-nowrap" %>
+
+      <%= link_to new_user_registration_path,
+            class: "marketing-start-link h-9 px-3.5 rounded-md bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold flex items-center gap-1.5 transition-colors" do %>
+        Start free <%= icon "arrow-right", size: 12 %>
+      <% end %>
+    </div>
+
+  </div>
+
+  <div class="marketing-mobile-nav border-t border-ink-800/60">
+    <div class="max-w-[1200px] mx-auto px-6 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <% [
+        ["Product", "#product"],
+        ["Solutions", "#solutions"],
+        ["Workflow", "#workflow"],
+        ["Pricing", "#pricing"],
+        ["Docs", "#docs"]
+      ].each do |label, href| %>
+        <a href="<%= href %>" class="px-2.5 py-1.5 rounded-md text-[12px] text-mute-300 hover:text-mute-100 hover:bg-ink-800 transition-colors whitespace-nowrap">
+          <%= label %>
+        </a>
+      <% end %>
+    </div>
+  </div>
+</nav>

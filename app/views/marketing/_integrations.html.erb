@@ -1,0 +1,27 @@
+<%# Integrations — a wall of brand-name pills. The point is to convey
+    "we work with whatever you use", not to actually be clickable yet.
+    When we wire real OAuth flows, each pill becomes a link to its
+    setup wizard. %>
+
+<section class="py-16 border-t border-ink-800/80">
+  <div class="max-w-[1200px] mx-auto px-6 text-center">
+    <p class="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-mute-500 mb-3">
+      Project stack
+    </p>
+    <h2 class="text-[28px] font-semibold tracking-tight mb-8">
+      The actual services and libraries behind SupportMind
+    </h2>
+
+    <div class="flex items-center justify-center gap-2 flex-wrap">
+      <% [
+        "Rails 7.2", "PostgreSQL 16", "pgvector", "Redis", "Sidekiq",
+        "ActionCable", "Hotwire", "Tailwind", "Devise", "Pundit",
+        "GraphQL", "Active Storage", "OpenAI", "RSpec", "WebMock"
+      ].each do |name| %>
+        <span class="px-3.5 py-2 rounded-lg bg-ink-800 border border-ink-700 text-[13px] font-medium text-mute-200">
+          <%= name %>
+        </span>
+      <% end %>
+    </div>
+  </div>
+</section>

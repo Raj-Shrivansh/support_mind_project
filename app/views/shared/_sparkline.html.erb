@@ -1,0 +1,40 @@
+<%# Sparkline SVG partial.
+    Locals: data (Array of numbers), color (CSS class), h (height px, default 36), w (width for viewBox) %>
+
+<% data  ||= []
+   color ||= "text-brand-400"
+   h_val  = local_assigns[:h] || 36
+   w_val  = local_assigns[:w] || 100
+   smooth = local_assigns.fetch(:smooth, true)
+   fill   = local_assigns.fetch(:fill, true)
+
+   max_v = data.max&.to_f || 1.0
+   min_v = data.min&.to_f || 0.0
+   range = (max_v - min_v).nonzero? || 1.0
+   count = data.length.nonzero? || 1
+
+   xs = data.each_with_index.map { |_, i| (i.to_f / (count - 1)) * w_val }
+   ys = data.map { |v| h_val - ((v.to_f - min_v) / range) * (h_val - 4) - 2 }
+
+   path_d = if smooth
+     xs.each_with_index.map { |x, i|
+       if i == 0
+         "M#{x.round(2)},#{ys[i].round(2)}"
+       else
+         px = xs[i-1]; py = ys[i-1]; cx = ((px + x) / 2).round(2)
+         "Q#{cx},#{py.round(2)} #{cx},#{((py + ys[i]) / 2).round(2)} T#{x.round(2)},#{ys[i].round(2)}"
+       end
+     }.join(" ")
+   else
+     xs.each_with_index.map { |x, i| "#{i == 0 ? 'M' : 'L'}#{x.round(2)},#{ys[i].round(2)}" }.join(" ")
+   end
+%>
+<svg viewBox="0 0 <%= w_val %> <%= h_val %>" preserveAspectRatio="none"
+     style="width:100%;height:<%= h_val %>px" class="block <%= color %>">
+  <% if fill %>
+    <path d="<%= path_d %> L<%= w_val %>,<%= h_val %> L0,<%= h_val %> Z"
+          fill="currentColor" opacity=".14"/>
+  <% end %>
+  <path d="<%= path_d %>" stroke="currentColor" stroke-width="1.5"
+        fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,13 @@
+<%# Ticket priority badge — dark pill. %>
+<%
+  config = {
+    "low"    => "bg-ink-700 text-mute-400 border border-ink-600",
+    "normal" => "bg-brand-500/15 text-brand-300 border border-brand-500/30",
+    "high"   => "bg-am-500/15 text-am-400 border border-am-500/30",
+    "urgent" => "bg-rs-500/15 text-rs-400 border border-rs-500/30",
+  }.fetch(priority.to_s, "bg-ink-700 text-mute-400 border border-ink-600")
+  icon = priority.to_s == "urgent" ? "🔥 " : ""
+%>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium <%= config %>">
+  <%= icon %><%= priority.to_s.humanize %>
+</span>

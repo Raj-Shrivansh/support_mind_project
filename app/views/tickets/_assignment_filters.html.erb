@@ -1,0 +1,13 @@
+<%# Assignment filter tabs — dark UI. %>
+<%
+  options = [["All", nil], ["Mine", "mine"], ["Unassigned", "unassigned"]]
+%>
+<div class="flex items-center gap-1 flex-wrap">
+  <% options.each do |label, value| %>
+    <% active = (params[:assignment].presence == value) || (value.nil? && params[:assignment].blank?) %>
+    <%= link_to label,
+          tickets_path(status: params[:status], priority: params[:priority], assignment: value),
+          data: { turbo_frame: "tickets_list" },
+          class: "tab #{active ? 'tab--active' : ''}" %>
+  <% end %>
+</div>

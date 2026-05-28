@@ -1,0 +1,81 @@
+<%# Knowledge source form — dark UI. %>
+<%= form_with model: source, local: true,
+      class: "card p-5 space-y-5",
+      data: {
+        controller: "knowledge-source-kind-picker",
+        "knowledge-source-kind-picker-selected-kind-value": source.kind || "text"
+      } do |f| %>
+
+  <% if source.errors.any? %>
+    <div class="rounded-lg bg-rs-500/10 border border-rs-500/30 p-3 text-[13px] text-rs-300">
+      <p class="font-medium"><%= pluralize(source.errors.count, "error") %> prevented this source from being saved:</p>
+      <ul class="mt-2 list-disc list-inside space-y-0.5 text-rs-400">
+        <% source.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :name, "Name", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.text_field :name,
+          placeholder: "e.g. Help Center FAQ",
+          required: true,
+          class: "w-full h-9 px-3 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none transition-colors" %>
+    <p class="text-[11.5px] text-mute-500 mt-1">A short label to identify this source.</p>
+  </div>
+
+  <div>
+    <span class="block text-[12.5px] font-medium text-mute-300 mb-2">Source type</span>
+    <div class="grid grid-cols-3 gap-3">
+      <% KnowledgeSource.kinds.keys.each do |kind| %>
+        <% desc = { "pdf" => "PDF document", "url" => "Web page URL", "text" => "Pasted text" }.fetch(kind, kind)
+           kind_icon = { "pdf" => "file-text", "url" => "link", "text" => "type" }.fetch(kind, "file") %>
+        <label class="relative flex cursor-pointer rounded-lg border border-ink-700 bg-ink-800 p-3 hover:border-ink-600 transition-colors has-[:checked]:border-brand-500/60 has-[:checked]:bg-brand-500/5"
+               data-knowledge-source-kind-picker-target="option">
+          <%= f.radio_button :kind, kind,
+                checked: (source.kind == kind || (source.kind.nil? && kind == "text")),
+                class: "sr-only",
+                data: { action: "change->knowledge-source-kind-picker#kindChanged" } %>
+          <div class="flex flex-col gap-1">
+            <%= icon kind_icon, size: 16, class: "text-mute-300" %>
+            <span class="text-[12px] font-semibold uppercase tracking-wide text-mute-100"><%= kind %></span>
+            <span class="text-[11px] text-mute-500"><%= desc %></span>
+          </div>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Kind-specific payload fields — Stimulus toggles hidden on these. %>
+  <div data-knowledge-source-kind-picker-target="pdfPanel" class="hidden">
+    <%= f.label :file, "PDF file", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.file_field :file, accept: "application/pdf",
+          class: "block w-full text-[13px] text-mute-300 file:mr-3 file:h-8 file:px-3 file:rounded-md file:border-0 file:bg-ink-700 file:text-[12.5px] file:font-medium file:text-mute-200 hover:file:bg-ink-600 file:cursor-pointer file:transition-colors" %>
+    <p class="text-[11.5px] text-mute-500 mt-1">Max ~20 MB. We'll extract and chunk the text.</p>
+  </div>
+
+  <div data-knowledge-source-kind-picker-target="urlPanel" class="hidden">
+    <%= f.label :source_url, "URL", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.url_field :source_url,
+          placeholder: "https://help.example.com/faq",
+          class: "w-full h-9 px-3 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none transition-colors" %>
+    <p class="text-[11.5px] text-mute-500 mt-1">We'll fetch this once and extract the page body.</p>
+  </div>
+
+  <div data-knowledge-source-kind-picker-target="textPanel" class="hidden">
+    <%= f.label :content, "Content", class: "block text-[12.5px] font-medium text-mute-300 mb-1.5" %>
+    <%= f.text_area :content, rows: 10,
+          placeholder: "Paste help articles, FAQ pairs, or any text the AI should learn from…",
+          class: "w-full px-3 py-2.5 rounded-md bg-ink-800 border border-ink-700 text-[13.5px] text-mute-100 placeholder:text-mute-600 focus:border-brand-500/60 outline-none resize-y transition-colors leading-relaxed" %>
+    <p class="text-[11.5px] text-mute-500 mt-1">~500-token chunks will be created automatically.</p>
+  </div>
+
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-ink-800">
+    <%= link_to "Cancel", knowledge_sources_path,
+          class: "h-8 px-3 rounded-md text-[13px] font-medium text-mute-400 hover:text-mute-200 transition-colors" %>
+    <%= f.submit "Create source",
+          class: "h-9 px-4 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13px] font-semibold transition-colors cursor-pointer" %>
+  </div>
+<% end %>

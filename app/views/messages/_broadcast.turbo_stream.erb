@@ -1,0 +1,8 @@
+<%# Turbo Stream payload broadcast on Message#after_create_commit (Phase 3.4).
+    Appends a single message bubble to the messages list on the conversation
+    show page (and, in Phase 3.6+, the widget DOM). The target DOM id is set
+    in conversations/show.html.erb on the <ol id="conversation_<id>_messages">. %>
+
+<%= turbo_stream.append "conversation_#{message.conversation_id}_messages",
+                        partial: "conversations/message",
+                        locals: { message: message } %>

@@ -1,0 +1,85 @@
+<%# Topbar — sticky 56px header inside the main column.
+    Mobile sidebar toggle, breadcrumbs, theme toggle, user menu.
+    content_for :breadcrumb accepts an array or a single label. %>
+
+<%
+  raw_bc = content_for?(:breadcrumb) ? yield(:breadcrumb) : nil
+  bc_arr = if raw_bc.present?
+    begin
+      JSON.parse(raw_bc)
+    rescue
+      Array.wrap(raw_bc)
+    end
+  else
+    [current_user.organization.name, controller_name.humanize]
+  end
+%>
+
+<header class="sticky top-0 z-20 h-14 px-5 flex items-center gap-3 bg-ink-900/85 backdrop-blur-md border-b border-ink-700/80 shrink-0">
+
+  <%# Mobile sidebar toggle %>
+  <button class="lg:hidden p-1.5 rounded-md hover:bg-ink-750 transition-colors"
+          data-action="click->sidebar#toggle">
+    <%= icon "menu", size: 18, class: "text-mute-300" %>
+  </button>
+
+  <%# Breadcrumbs %>
+  <nav class="flex items-center gap-1.5 text-[13px] text-mute-400 min-w-0">
+    <% bc_arr.each_with_index do |crumb, i| %>
+      <span class="<%= i == bc_arr.length - 1 ? 'text-mute-100 font-medium truncate' : 'hidden sm:inline' %>">
+        <%= crumb %>
+      </span>
+      <% if i < bc_arr.length - 1 %>
+        <%= icon "chevron-right", size: 12, class: "text-mute-600 shrink-0 hidden sm:block" %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <%# Action icons row. Pushed to the right edge now that the (non-functional)
+      global search trigger has been removed. %>
+  <div class="ml-auto flex items-center gap-1">
+
+    <%# Theme toggle — both icons rendered, CSS shows whichever matches.
+        Sun shows in dark mode (suggesting "switch to light"), moon shows
+        in light mode (suggesting "switch to dark"). %>
+    <div data-controller="theme">
+      <button class="h-9 w-9 rounded-lg hover:bg-ink-750 flex items-center justify-center transition-colors"
+              title="Toggle theme"
+              data-action="click->theme#toggle">
+        <%= icon "sun",       size: 16, class: "text-mute-300 theme-icon-light" %>
+        <%= icon "moon-star", size: 16, class: "text-mute-300 theme-icon-dark" %>
+      </button>
+    </div>
+
+    <div class="h-6 w-px bg-ink-700 mx-0.5"></div>
+
+    <%# User menu %>
+    <div class="relative" data-controller="dropdown">
+      <button class="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-lg hover:bg-ink-750 transition-colors"
+              data-action="click->dropdown#toggle">
+        <%= avatar_for current_user.display_name, size: :base %>
+        <span class="text-[12.5px] font-medium hidden md:inline truncate max-w-[80px]">
+          <%= current_user.name.split(' ').first %>
+        </span>
+        <%= icon "chevron-down", size: 12, class: "text-mute-500" %>
+      </button>
+
+      <%# Dropdown menu %>
+      <div class="absolute right-0 top-full mt-1.5 w-56 card-elev rounded-xl shadow-pop py-1 z-30 hidden"
+           data-dropdown-target="menu">
+        <div class="px-3 py-2 border-b border-ink-700/80 mb-1">
+          <div class="text-[12.5px] font-semibold truncate"><%= current_user.display_name %></div>
+          <div class="text-[11px] text-mute-400 truncate"><%= current_user.email %></div>
+        </div>
+        <%# Profile / Settings account pages haven't shipped yet, so the
+            menu shows only what actually works: signing out. %>
+        <%= button_to destroy_user_session_path, method: :delete,
+              form: { class: "w-full" },
+              class: "w-full flex items-center gap-2 px-3 py-1.5 text-[13px] text-rs-400 hover:bg-ink-750 transition-colors text-left" do %>
+          <%= icon "log-out", size: 14 %> Sign out
+        <% end %>
+      </div>
+    </div>
+
+  </div>
+</header>

@@ -1,0 +1,89 @@
+<%# Ticket right-sidebar — dark UI info rail.
+    Sections: ticket meta, assignment, customer. %>
+
+<div class="p-4 space-y-4">
+
+  <%# Ticket meta %>
+  <div class="card p-4">
+    <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Ticket</div>
+    <dl class="space-y-2.5 text-[12px]">
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">ID</dt>
+        <dd class="font-mono text-mute-200">#<%= ticket.id %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Status</dt>
+        <dd><%= render "status_badge", status: ticket.status %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Priority</dt>
+        <dd><%= render "priority_badge", priority: ticket.priority %></dd>
+      </div>
+      <div class="flex items-center justify-between">
+        <dt class="text-mute-400">Escalated</dt>
+        <dd class="text-mute-200 font-mono text-[11px]"><%= ticket.escalated_at.strftime("%b %-d, %H:%M") %></dd>
+      </div>
+      <% if ticket.resolved_at %>
+        <div class="flex items-center justify-between">
+          <dt class="text-mute-400">Resolved</dt>
+          <dd class="text-em-400 font-mono text-[11px]"><%= time_ago_in_words(ticket.resolved_at) %> ago</dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
+  <%# Assignment %>
+  <div class="card p-4">
+    <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Assignment</div>
+    <% if ticket.assigned_user %>
+      <% a = ticket.assigned_user %>
+      <div class="flex items-center gap-2.5 mb-3">
+        <%= avatar_for a.display_name, size: :md %>
+        <div class="flex-1 min-w-0">
+          <div class="text-[12.5px] font-medium truncate"><%= a.display_name %></div>
+          <div class="text-[11px] text-mute-400 truncate"><%= a.email %></div>
+        </div>
+      </div>
+      <%= button_to "Unassign",
+            unassign_ticket_path(ticket), method: :patch,
+            class: "w-full h-8 rounded-md text-[12px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-300 transition-colors",
+            form: { class: "block" } %>
+    <% else %>
+      <p class="text-[12px] text-mute-500 italic mb-3">Unassigned</p>
+    <% end %>
+
+    <%= form_with url: assign_ticket_path(ticket), method: :patch,
+          class: "space-y-2 #{ticket.assigned_user ? 'mt-3 pt-3 border-t border-ink-700/80' : ''}" do |f| %>
+      <label class="text-[11px] font-medium text-mute-300 block mb-1">
+        <%= ticket.assigned_user ? "Reassign to" : "Assign to" %>
+      </label>
+      <%= select_tag :user_id,
+            options_from_collection_for_select(assignable_users, :id, :display_name, ticket.assigned_user_id),
+            include_blank: "— choose —",
+            class: "w-full h-9 px-2.5 rounded-md bg-ink-800 border border-ink-700 text-[12.5px] text-mute-100 focus:border-brand-500 outline-none transition-colors appearance-none" %>
+      <%= f.submit "Save",
+            class: "w-full h-8 rounded-md bg-brand-500 hover:bg-brand-400 text-white text-[12.5px] font-semibold transition-colors cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <%# Customer %>
+  <div class="card p-4">
+    <div class="text-[10.5px] font-medium uppercase tracking-wider text-mute-500 mb-3">Customer</div>
+    <% cust = ticket.conversation.customer %>
+    <div class="flex items-center gap-2.5 mb-3">
+      <%= avatar_for cust.display_name, size: :md %>
+      <div class="flex-1 min-w-0">
+        <div class="text-[12.5px] font-medium truncate"><%= cust.display_name %></div>
+        <% if cust.email.present? %>
+          <div class="text-[11px] text-mute-400 truncate"><%= cust.email %></div>
+        <% else %>
+          <div class="text-[11px] text-mute-500 italic">Anonymous visitor</div>
+        <% end %>
+      </div>
+    </div>
+    <%= link_to "Open conversation →",
+          conversation_path(ticket.conversation),
+          class: "block w-full h-8 rounded-md text-center text-[12.5px] font-medium bg-ink-800 border border-ink-700 hover:border-brand-500/40 text-brand-300 transition-colors flex items-center justify-center" %>
+  </div>
+
+</div>

@@ -1,0 +1,32 @@
+# PostgreSQL config.
+#
+# In containers, every env points its DATABASE_URL at the right database.
+# Rails will MERGE the URL on top of this YAML, so anything not in the URL
+# (pool size, etc.) still falls through to the `default` block below.
+#
+# Format: postgres://USER:PASSWORD@HOST:PORT/DBNAME
+#
+# See https://guides.rubyonrails.org/configuring.html#configuring-a-database
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Match Sidekiq concurrency in prod — pool >= threads + a couple spare
+  variables:
+    statement_timeout: <%= ENV.fetch("DB_STATEMENT_TIMEOUT_MS") { 5000 } %>
+
+development:
+  <<: *default
+  url: <%= ENV.fetch("DATABASE_URL") { "postgres://supportmind:supportmind_dev_pw@localhost:5432/supportmind_development" } %>
+
+test:
+  <<: *default
+  # The test DB is implied — Rails will auto-name it from development URL by
+  # appending "_test" if you set DATABASE_URL. Explicit url here keeps tests
+  # deterministic regardless of how DATABASE_URL is set.
+  url: <%= ENV.fetch("TEST_DATABASE_URL") { "postgres://supportmind:supportmind_dev_pw@localhost:5432/supportmind_test" } %>
+
+production:
+  <<: *default
+  url: <%= ENV.fetch("DATABASE_URL") %>

@@ -1,0 +1,37 @@
+<%# Conversations index — 3-pane layout matching hifi chat.js %>
+
+<% content_for :title, "Conversations · SupportMind" %>
+<% breadcrumb "Conversations" %>
+
+<div class="flex h-full -m-5 lg:-m-6">
+
+  <%# ── LEFT PANE: filter bar + list ── %>
+  <div class="w-[300px] shrink-0 border-r border-ink-700/80 flex flex-col bg-ink-900">
+
+    <%# Filter tabs %>
+    <div class="px-4 pt-4 pb-2 space-y-3 shrink-0">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[13px] font-semibold">Conversations</h2>
+        <span class="text-[11px] text-mute-400"><%= @conversations.total_count rescue @conversations.count %> total</span>
+      </div>
+      <%= render "status_filters" %>
+      <%= render "assignment_filters" %>
+    </div>
+
+    <%# List (Turbo Frame) %>
+    <div class="flex-1 scroll-y">
+      <%= turbo_frame_tag "conversations_list" do %>
+        <%= render "list", conversations: @conversations %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ── RIGHT PANE: detail (Turbo Frame) ── %>
+  <%= turbo_frame_tag "conversation_detail", class: "flex-1 min-w-0 flex flex-col" do %>
+    <div class="flex flex-col items-center justify-center h-full text-center text-mute-400 gap-3">
+      <%= icon "message-square-text", size: 24, class: "text-ink-700" %>
+      <p class="text-[13px]">Select a conversation to open it</p>
+    </div>
+  <% end %>
+
+</div>

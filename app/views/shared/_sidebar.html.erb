@@ -1,0 +1,113 @@
+<%# Sidebar partial — 232px dark nav, workspace switcher, Brain status card.
+    nav_item? helper compares controller/action to set aria-current="page".
+    Called from layouts/application.html.erb (authenticated shell only). %>
+
+<aside id="sidebar"
+       class="hidden lg:flex flex-col w-[232px] shrink-0 bg-ink-850 border-r border-ink-700/80 overflow-hidden"
+       data-controller="sidebar"
+       data-sidebar-target="panel">
+
+  <%# Workspace identity — a STATIC display of the current organization.
+      A user belongs to exactly one Organization in our model, so there's
+      nothing to switch between; this is purely informational. It used to
+      be a <button> with a chevron, which implied a dropdown that didn't
+      exist. A real switcher returns if/when multi-org membership ships. %>
+  <div class="m-3 mb-2 flex items-center gap-2.5 px-2.5 py-2 rounded-lg w-[calc(100%-1.5rem)]"
+       data-testid="workspace-identity">
+    <span class="w-8 h-8 rounded-md bg-gradient-to-br from-brand-500 to-cy-500 flex items-center justify-center text-white font-bold text-[14px] shrink-0">
+      <%= current_user.organization.name.first.upcase %>
+    </span>
+    <span class="flex-1 min-w-0">
+      <span class="block text-[13px] font-semibold truncate"><%= current_user.organization.name %></span>
+      <span class="block text-[11px] text-mute-400 capitalize"><%= current_user.organization.plan %> plan</span>
+    </span>
+  </div>
+
+  <%# Primary navigation — every item here routes to a real, working page. %>
+  <nav class="px-2 flex-1 scroll-y space-y-0.5 pb-2">
+
+    <%# Dashboard %>
+    <%= link_to authenticated_root_path,
+          class: "nav-item",
+          "aria-current": (controller_name == "dashboard" ? "page" : nil) do %>
+      <%= icon "layout-dashboard", size: 16, class: "text-mute-400 shrink-0" %>
+      <span class="flex-1 truncate">Dashboard</span>
+    <% end %>
+
+    <%# Inbox / Tickets %>
+    <%= link_to tickets_path,
+          class: "nav-item",
+          "aria-current": (controller_name == "tickets" ? "page" : nil) do %>
+      <%= icon "inbox", size: 16, class: "text-mute-400 shrink-0" %>
+      <span class="flex-1 truncate">Inbox</span>
+      <% open_tickets_count = Ticket.for_current_tenant.status_open.count rescue nil %>
+      <% if open_tickets_count.to_i > 0 %>
+        <span class="text-[10.5px] font-mono text-mute-400"><%= open_tickets_count %></span>
+      <% end %>
+    <% end %>
+
+    <%# Conversations %>
+    <%  conv_active = %w[conversations conversation_messages].include?(controller_name) %>
+    <%= link_to conversations_path,
+          class: "nav-item",
+          "aria-current": (conv_active ? "page" : nil) do %>
+      <%= icon "message-square", size: 16, class: "text-mute-400 shrink-0" %>
+      <span class="flex-1 truncate">Conversations</span>
+      <% active_conv_count = Conversation.for_current_tenant.status_active.count rescue nil %>
+      <% if active_conv_count.to_i > 0 %>
+        <span class="text-[10.5px] font-mono text-mute-400"><%= active_conv_count %></span>
+      <% end %>
+    <% end %>
+
+    <%# Knowledge %>
+    <%= link_to knowledge_sources_path,
+          class: "nav-item",
+          "aria-current": (controller_name == "knowledge_sources" ? "page" : nil) do %>
+      <%= icon "book-open", size: 16, class: "text-mute-400 shrink-0" %>
+      <span class="flex-1 truncate">Knowledge</span>
+    <% end %>
+
+    <%# Phase 5.8 — Escalation Rules.
+        Shown to every signed-in user (agents can browse read-only, admins
+        mutate). The active-rule count gives a quick "policy footprint"
+        signal so admins notice when the count drifts unexpectedly. %>
+    <%= link_to escalation_rules_path,
+          class: "nav-item",
+          "aria-current": (controller_name == "escalation_rules" ? "page" : nil) do %>
+      <%= icon "shield-alert", size: 16, class: "text-mute-400 shrink-0" %>
+      <span class="flex-1 truncate">Escalation Rules</span>
+      <% active_rules_count = EscalationRule.for_current_tenant.active_rules.count rescue nil %>
+      <% if active_rules_count.to_i > 0 %>
+        <span class="text-[10.5px] font-mono text-mute-400"><%= active_rules_count %></span>
+      <% end %>
+    <% end %>
+
+  </nav>
+
+  <%# Brain AI status card — shows the actual overnight resolved-ticket
+      count for the current organization (via the cached helper in
+      ApplicationHelper). When there's no AI activity yet, falls back to
+      a neutral "active and learning" line so empty orgs don't see a
+      misleading "0 resolved" number on day one. %>
+  <div class="m-3 p-3 rounded-xl ai-surface" data-testid="brain-status-card">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-md bg-brand-500 flex items-center justify-center shrink-0">
+        <%= icon "sparkles", size: 14, class: "text-white" %>
+      </span>
+      <span class="text-[12.5px] font-semibold">Brain v4</span>
+      <span class="dot dot-live ml-auto" title="AI pipeline healthy"></span>
+    </div>
+    <% count = brain_overnight_count %>
+    <% if count.positive? %>
+      <p class="text-[11.5px] text-mute-300 leading-snug">
+        Resolved <b class="text-mute-100 tabular-nums"><%= count %></b>
+        <%= "ticket".pluralize(count) %> overnight.
+      </p>
+    <% else %>
+      <p class="text-[11.5px] text-mute-300 leading-snug">
+        AI assistant is active and learning.
+      </p>
+    <% end %>
+  </div>
+
+</aside>

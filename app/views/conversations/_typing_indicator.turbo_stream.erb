@@ -1,0 +1,10 @@
+<%# Phase 3.6 — payload broadcast when ConversationChannel#typing fires.
+    Replaces the typing-indicator placeholder in-place; the new element
+    carries data-controller="auto-hide" so it self-removes after 3s. %>
+
+<%= turbo_stream.replace "conversation_#{conversation.id}_typing_indicator" do %>
+  <%= render "conversations/typing_pill",
+              conversation: conversation,
+              typer_label:  typer_label,
+              typer_key:    typer_key %>
+<% end %>

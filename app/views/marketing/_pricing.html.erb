@@ -1,0 +1,85 @@
+<%# Pricing — 3 tier cards. The middle tier (Team) is marked "Most popular"
+    with the ai-surface style + a floating badge. Each card has its own CTA
+    routing to sign-up; "Choose Scale" should ultimately route to a
+    sales-contact form (deferred — for now goes to /users/sign_up). %>
+
+<section id="pricing" class="py-20 border-t border-ink-800/80 scroll-mt-20">
+  <div class="max-w-[1200px] mx-auto px-6">
+
+    <div class="text-center mb-10">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-brand-300 mb-2">Pricing</div>
+      <h2 class="text-[36px] font-semibold tracking-tight">Packaging for the product we are building</h2>
+      <p class="text-[14px] text-mute-400 mt-2">Billing is a later phase; these cards describe the current product surfaces.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <%
+        tiers = [
+          {
+            name:     "Widget",
+            price:    "Phase 2-3",
+            suffix:   "",
+            tagline:  "Visitor API and realtime inbox",
+            features: [ "Widget JWT sessions", "Visitor conversations", "Agent replies", "Typing and presence" ],
+            popular:  false
+          },
+          {
+            name:     "AI",
+            price:    "Phase 4-5",
+            suffix:   "",
+            tagline:  "RAG answers with escalation",
+            features: [ "Knowledge ingestion", "OpenAI embeddings", "AI response job", "Confidence and SLA rules", "Audit logs" ],
+            popular:  true
+          },
+          {
+            name:     "API",
+            price:    "Phase 6",
+            suffix:   "",
+            tagline:  "GraphQL and aggregate reads",
+            features: [ "GraphQL endpoint", "Query types", "Mutations", "Dataloader", "Materialized dashboard stats" ],
+            popular:  false
+          }
+        ]
+      %>
+
+      <% tiers.each do |tier| %>
+        <div class="<%= tier[:popular] ? 'ai-surface ring-1 ring-brand-500/30 shadow-glow' : 'card-elev' %> rounded-2xl p-6 relative">
+
+          <% if tier[:popular] %>
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-500 text-white text-[10.5px] font-bold uppercase tracking-wider">
+                Most popular
+              </span>
+            </div>
+          <% end %>
+
+          <div class="text-[11px] font-semibold uppercase tracking-wider <%= tier[:popular] ? 'text-brand-300' : 'text-mute-400' %>">
+            <%= tier[:name] %>
+          </div>
+
+          <div class="flex items-baseline gap-1 mt-1">
+            <span class="text-[40px] font-semibold tracking-tight"><%= tier[:price] %></span>
+            <% if tier[:suffix].present? %>
+              <span class="text-[13px] text-mute-400"><%= tier[:suffix] %></span>
+            <% end %>
+          </div>
+
+          <p class="text-[13px] text-mute-400 mt-1"><%= tier[:tagline] %></p>
+
+          <ul class="mt-5 space-y-2.5">
+            <% tier[:features].each do |feat| %>
+              <li class="flex items-center gap-2 text-[13px]">
+                <%= icon "check", size: 14, class: "text-em-400" %><%= feat %>
+              </li>
+            <% end %>
+          </ul>
+
+          <%= link_to "Open #{tier[:name]} workspace",
+                new_user_registration_path,
+                class: "mt-6 w-full h-10 rounded-lg #{tier[:popular] ? 'bg-brand-500 hover:bg-brand-400 text-white' : 'bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-100'} text-[13px] font-semibold flex items-center justify-center transition-colors" %>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+</section>

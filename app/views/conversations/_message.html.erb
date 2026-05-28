@@ -1,0 +1,33 @@
+<%# Single message bubble — dark UI. %>
+<%
+  case message.sender_type
+  when "visitor"
+    wrap   = "justify-start"
+    bubble = "bg-ink-700 text-mute-100 rounded-2xl rounded-bl-sm"
+    label_pos = ""
+  when "agent"
+    wrap   = "justify-end"
+    bubble = "bg-brand-500 text-white rounded-2xl rounded-br-sm"
+    label_pos = "text-right"
+  when "ai"
+    wrap   = "justify-center"
+    bubble = "ai-surface rounded-2xl border border-brand-500/20"
+    label_pos = "text-center"
+  end
+%>
+
+<li class="flex flex-col gap-1 <%= wrap %>">
+  <div class="text-[11px] text-mute-400 <%= label_pos %> max-w-sm px-1">
+    <span class="font-medium text-mute-300"><%= message.sender_label %></span>
+    <span class="mx-1">·</span>
+    <time datetime="<%= message.created_at.iso8601 %>" title="<%= message.created_at.strftime("%b %-d, %Y %H:%M") %>">
+      <%= time_ago_in_words(message.created_at) %> ago
+    </time>
+    <% if message.sender_type == "ai" && message.metadata["confidence"].present? %>
+      <span class="ml-1 text-brand-400">· <%= (message.metadata["confidence"].to_f * 100).round %>% confidence</span>
+    <% end %>
+  </div>
+  <div class="<%= bubble %> px-3.5 py-2.5 text-[13.5px] max-w-sm whitespace-pre-wrap break-words leading-relaxed">
+    <%= message.body %>
+  </div>
+</li>

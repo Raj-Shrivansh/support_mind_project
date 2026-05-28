@@ -1,0 +1,55 @@
+<%# One ticket row in the agent inbox list.
+    Dark UI — scan-optimized: id, subject, customer, status pill, SLA timer. %>
+
+<%
+  sla_class = case
+  when ticket.status_resolved? || ticket.status_closed? then "text-mute-500"
+  when ticket.escalated_at < 4.hours.ago                then "text-rs-400"
+  when ticket.escalated_at < 2.hours.ago                then "text-am-400"
+  else                                                       "text-mute-400"
+  end
+%>
+
+<li id="ticket_row_<%= ticket.id %>" class="row-hover">
+  <%= link_to ticket_path(ticket),
+        class: "block px-4 py-3",
+        data: { turbo_frame: "ticket_detail" } do %>
+
+    <div class="flex items-start gap-3">
+      <%# Customer avatar %>
+      <% cname = ticket.conversation.customer.display_name rescue "?" %>
+      <% initials = cname.split(" ").first(2).map(&:first).join.upcase %>
+      <% tone = (cname.bytes.sum % 7) + 2 %>
+      <span class="avatar avatar-md mt-0.5 shrink-0" data-tone="<%= tone %>"><%= initials %></span>
+
+      <div class="flex-1 min-w-0">
+        <%# Subject line %>
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <span class="text-[13px] font-semibold text-mute-100 truncate flex-1"><%= ticket.subject %></span>
+          <%= render "tickets/priority_badge", priority: ticket.priority %>
+        </div>
+
+        <%# Customer + preview %>
+        <div class="text-[11.5px] text-mute-400 truncate">
+          <%= cname %> · <%= time_ago_in_words(ticket.escalated_at) %> ago
+        </div>
+
+        <%# Status + SLA row %>
+        <div class="flex items-center gap-2 mt-1.5">
+          <%= render "tickets/status_badge", status: ticket.status %>
+          <% if ticket.assigned_user %>
+            <span class="text-[10.5px] text-mute-500 truncate">
+              → <%= ticket.assigned_user.name.split(" ").first %>
+            </span>
+          <% else %>
+            <span class="text-[10.5px] text-mute-500 italic">unassigned</span>
+          <% end %>
+          <span class="ml-auto text-[10.5px] font-mono shrink-0 <%= sla_class %>">
+            <%= time_ago_in_words(ticket.escalated_at) %>
+          </span>
+        </div>
+      </div>
+    </div>
+
+  <% end %>
+</li>

@@ -1,0 +1,18 @@
+<%# EscalationRule trigger badge — dark UI, one color per trigger type.
+    Colors picked to telegraph the "vibe" of each trigger:
+      low_confidence    → amber (AI hesitation)
+      repeated_fallback → orange (recurring problem)
+      vip_customer      → purple (premium-tier)
+      sla_breach        → red (deadline blown) %>
+<%
+  tt = rule.trigger_type
+  config = {
+    "low_confidence"    => { color: "bg-amber-500/15 text-amber-300 border-amber-500/30",   label: "Low confidence" },
+    "repeated_fallback" => { color: "bg-orange-500/15 text-orange-300 border-orange-500/30", label: "Repeated fallback" },
+    "vip_customer"      => { color: "bg-purple-500/15 text-purple-300 border-purple-500/30", label: "VIP customer" },
+    "sla_breach"        => { color: "bg-rs-500/15 text-rs-400 border-rs-500/30",             label: "SLA breach" }
+  }.fetch(tt, { color: "bg-ink-700 text-mute-400 border-ink-600", label: tt.to_s.titleize })
+%>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-medium border <%= config[:color] %>">
+  <%= config[:label] %>
+</span>

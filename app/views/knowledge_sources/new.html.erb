@@ -1,0 +1,18 @@
+<%# New knowledge source — dark UI. %>
+<% content_for :title, "New Knowledge Source · SupportMind" %>
+<% breadcrumb "Knowledge", "New source" %>
+
+<div class="max-w-2xl mx-auto space-y-5">
+  <div>
+    <%= link_to knowledge_sources_path,
+          class: "inline-flex items-center gap-1.5 text-[12.5px] text-mute-400 hover:text-mute-200 transition-colors mb-3" do %>
+      <%= icon "arrow-left", size: 14 %> Back to Knowledge
+    <% end %>
+    <h1 class="text-[16px] font-semibold">New knowledge source</h1>
+    <p class="text-[13px] text-mute-400 mt-1">
+      Pick a source type and provide the content. The AI will start learning from it immediately.
+    </p>
+  </div>
+
+  <%= render "form", source: @source %>
+</div>

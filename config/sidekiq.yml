@@ -1,0 +1,27 @@
+# Phase 4.9 — Sidekiq queue configuration.
+#
+# Sidekiq reads this file at boot (when invoked as `bundle exec sidekiq`
+# without explicit -q flags) and processes the listed queues in
+# priority order — :ai first, then :default.
+#
+# Why two queues:
+#
+#   :ai      — IngestionJob (4.6), AiResponseJob (4.9). External-API-bound;
+#              a single stuck OpenAI call could hold a thread for ~95s
+#              under retry. Isolating these jobs prevents them from
+#              starving real-time / housekeeping workloads.
+#
+#   :default — everything else (Devise mailers, future workflow jobs,
+#              ad-hoc one-off scripts via `perform_later`).
+#
+# concurrency is left at Sidekiq 7's default (5 threads / worker). When
+# Phase 9 hardening lands we'll tune this per workload — likely
+# bumping :ai concurrency higher since it's I/O-bound (GIL released
+# during the network wait).
+#
+# Note: changing this file requires restarting the Sidekiq container:
+#   docker compose restart sidekiq
+
+:queues:
+  - ai
+  - default

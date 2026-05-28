@@ -1,0 +1,91 @@
+<%# Tickets index — 3-pane inbox UI matching hifi design.
+    Left: filter sidebar + ticket list.
+    Center: ticket detail (loaded in Turbo Frame).
+    ActionCable stream source for live updates. %>
+
+<% content_for :title, "Inbox · SupportMind" %>
+
+<%# Subscribe to live ticket updates for this org %>
+<%= tag.turbo_cable_stream_source channel: "OrganizationTicketsChannel",
+                                  id: Current.organization.id %>
+
+<div class="flex h-full">
+
+  <%# ── Left: ticket list pane ── %>
+  <div class="flex flex-col w-full md:w-[360px] xl:w-[400px] shrink-0 border-r border-ink-700/80 bg-ink-850/30"
+       data-controller="ticket-list">
+
+    <%# Pane header %>
+    <div class="px-4 pt-4 pb-3 border-b border-ink-700/80">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-[15px] font-semibold">Inbox</h2>
+        <div class="flex items-center gap-1">
+          <button class="h-7 px-2.5 rounded-md text-[12px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-300 flex items-center gap-1.5 transition-colors">
+            <%= icon "filter", size: 12 %> Filter
+          </button>
+          <%= link_to tickets_path, class: "h-7 px-2.5 rounded-md text-[12px] font-medium bg-brand-500 hover:bg-brand-400 text-white flex items-center gap-1.5 transition-colors" do %>
+            <%= icon "refresh-cw", size: 12 %>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Filter chips — counts come from @ticket_counts (TicketListStats).
+          Each label gets a small monospaced badge with its current count.
+          The "·" separator matches the hi-fi inbox style. %>
+      <div class="flex gap-1.5 flex-wrap" data-testid="ticket-filter-chips">
+        <%
+          chip_count = ->(n) {
+            content_tag(:span, n.to_s,
+                        class: "text-[10.5px] font-mono text-mute-500 ml-1 tabular-nums")
+          }
+        %>
+
+        <%= link_to tickets_path(status: nil),
+              class: "tab #{params[:status].blank? && params[:assignment].blank? ? 'bg-ink-700/80 text-mute-100' : ''}",
+              "aria-selected": (params[:status].blank? && params[:assignment].blank?) ? "true" : "false",
+              data: { turbo_frame: "tickets_list" } do %>
+          All <%= chip_count.(@ticket_counts.all) %>
+        <% end %>
+        <%= link_to tickets_path(status: "open"),
+              class: "tab #{params[:status] == 'open' ? 'bg-ink-700/80 text-mute-100' : ''}",
+              "aria-selected": params[:status] == "open" ? "true" : "false",
+              data: { turbo_frame: "tickets_list" } do %>
+          Open <%= chip_count.(@ticket_counts.open) %>
+        <% end %>
+        <%= link_to tickets_path(status: "in_progress"),
+              class: "tab #{params[:status] == 'in_progress' ? 'bg-ink-700/80 text-mute-100' : ''}",
+              "aria-selected": params[:status] == "in_progress" ? "true" : "false",
+              data: { turbo_frame: "tickets_list" } do %>
+          Active <%= chip_count.(@ticket_counts.in_progress) %>
+        <% end %>
+        <%= link_to tickets_path(assignment: "mine"),
+              class: "tab #{params[:assignment] == 'mine' ? 'bg-ink-700/80 text-mute-100' : ''}",
+              "aria-selected": params[:assignment] == "mine" ? "true" : "false",
+              data: { turbo_frame: "tickets_list" } do %>
+          Mine <%= chip_count.(@ticket_counts.mine) %>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Ticket list with Turbo Frame %>
+    <%= turbo_frame_tag "tickets_list", class: "flex-1 scroll-y" do %>
+      <%= render "list", tickets: @tickets %>
+    <% end %>
+
+  </div>
+
+  <%# ── Center/Right: detail pane ── %>
+  <div class="hidden md:flex flex-col flex-1 min-w-0">
+    <%= turbo_frame_tag "ticket_detail" do %>
+      <%# Empty state when no ticket selected %>
+      <div class="flex flex-col items-center justify-center h-full text-center p-8">
+        <div class="w-16 h-16 rounded-2xl bg-ink-800 border border-ink-700 flex items-center justify-center mb-4">
+          <%= icon "inbox", size: 24, class: "text-mute-500" %>
+        </div>
+        <h3 class="text-[15px] font-semibold text-mute-200 mb-1">Select a ticket</h3>
+        <p class="text-[13px] text-mute-400">Choose a ticket from the list to view details and respond.</p>
+      </div>
+    <% end %>
+  </div>
+
+</div>

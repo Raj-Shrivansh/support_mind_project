@@ -1,0 +1,123 @@
+<%# Sign up — 3-step indicator + workspace + user fields.
+    Matches hifi auth.js signup screen with step indicator.
+    Uses auth layout (layouts/auth.html.erb). %>
+
+<% content_for :auth_header_link do %>
+  <span class="text-[12.5px] text-mute-400">
+    Already on SupportMind?
+    <%= link_to "Sign in", new_user_session_path, class: "text-brand-300 font-medium hover:underline" %>
+  </span>
+<% end %>
+
+<%# Step indicator %>
+<div class="flex items-center gap-1.5 mb-5">
+  <% [["Create workspace", true], ["Connect channels", false], ["Invite team", false]].each_with_index do |(label, active), i| %>
+    <div class="flex items-center gap-1.5">
+      <span class="w-6 h-6 rounded-full <%= active ? 'bg-brand-500 text-white' : 'bg-ink-800 border border-ink-700 text-mute-400' %> flex items-center justify-center text-[11px] font-bold">
+        <%= i + 1 %>
+      </span>
+      <span class="text-[12px] <%= active ? 'text-mute-100 font-semibold' : 'text-mute-400' %> hidden sm:inline">
+        <%= label %>
+      </span>
+      <% if i < 2 %>
+        <span class="text-mute-600 mx-0.5 hidden sm:inline">›</span>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<h1 class="text-[30px] font-semibold tracking-tight">Start your trial</h1>
+<p class="text-[13.5px] text-mute-400 mt-1.5">14 days · all features · no credit card.</p>
+
+<%= form_for(resource, as: :user, url: user_registration_path,
+             html: { class: "space-y-3 mt-6" }) do |f| %>
+
+  <%= render "devise/shared/error_messages", resource: resource %>
+
+  <%# Company section %>
+  <div class="space-y-3">
+    <%= f.fields_for :organization_attributes, (@organization || Organization.new) do |org| %>
+
+      <%= form_field label: "Workspace name" do %>
+        <%= org.text_field :name, autofocus: true, required: true,
+              placeholder: "Acme Support",
+              class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+      <% end %>
+
+      <div>
+        <%= form_field label: "URL slug" do %>
+          <%= org.text_field :slug, required: true, placeholder: "acme-corp",
+                class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+        <% end %>
+        <p class="mt-1 text-[11px] text-mute-500">Lowercase letters, numbers, and hyphens.</p>
+      </div>
+
+    <% end %>
+  </div>
+
+  <div class="h-px bg-ink-700/80 my-1"></div>
+
+  <%# User section %>
+  <div class="grid grid-cols-2 gap-2">
+    <%= form_field label: "First name" do %>
+      <%= f.text_field :name, autocomplete: "given-name",
+            placeholder: "Taylor",
+            class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+    <% end %>
+    <%= form_field label: "Last name" do %>
+      <input type="text" placeholder="Kim" autocomplete="family-name"
+             class="flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500">
+    <% end %>
+  </div>
+
+  <%= form_field label: "Work email" do %>
+    <%= f.email_field :email, autocomplete: "email", required: true,
+          placeholder: "taylor@acme.com",
+          class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+  <% end %>
+
+  <%= form_field label: "Password" do %>
+    <%= f.password_field :password, autocomplete: "new-password", required: true,
+          placeholder: "min 8 characters",
+          class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+  <% end %>
+
+  <%= form_field label: "Confirm password" do %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true,
+          placeholder: "••••••••",
+          class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+  <% end %>
+
+  <%# Consent gate is real (required checkbox). The Terms / Privacy Policy
+      pages don't exist yet, so they're plain text rather than dead links —
+      they become real links the moment those pages ship. %>
+  <label class="flex items-start gap-2 text-[12px] text-mute-300 mt-2 cursor-pointer">
+    <input type="checkbox" required class="mt-0.5 rounded border-ink-600 bg-ink-800 text-brand-500 focus:ring-brand-500">
+    I agree to the
+    <span class="text-mute-200">Terms</span>
+    and
+    <span class="text-mute-200">Privacy Policy</span>.
+  </label>
+
+  <%= f.submit "Continue →",
+        class: "w-full h-10 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13.5px] font-semibold mt-1 transition-colors cursor-pointer" %>
+
+<% end %>
+
+<div class="flex items-center gap-3 my-5">
+  <div class="flex-1 h-px bg-ink-700"></div>
+  <span class="text-[11px] font-mono text-mute-500">or sign up with</span>
+  <div class="flex-1 h-px bg-ink-700"></div>
+</div>
+
+<div class="grid grid-cols-3 gap-2">
+  <button type="button" class="h-10 rounded-lg bg-ink-800 border border-ink-700 hover:border-ink-600 text-[12.5px] font-medium flex items-center justify-center gap-1.5 text-mute-100 transition-colors">
+    <%= icon "chrome", size: 14, class: "text-mute-300" %>Google
+  </button>
+  <button type="button" class="h-10 rounded-lg bg-ink-800 border border-ink-700 hover:border-ink-600 text-[12.5px] font-medium flex items-center justify-center gap-1.5 text-mute-100 transition-colors">
+    <%= icon "github", size: 14, class: "text-mute-300" %>GitHub
+  </button>
+  <button type="button" class="h-10 rounded-lg bg-ink-800 border border-ink-700 hover:border-ink-600 text-[12.5px] font-medium flex items-center justify-center gap-1.5 text-mute-100 transition-colors">
+    <%= icon "key-round", size: 14, class: "text-mute-300" %>SSO
+  </button>
+</div>

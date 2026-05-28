@@ -1,0 +1,22 @@
+<%# Ticket list — rendered inside a Turbo Frame for in-place filtering.
+    The <ul> is always present (stable ID target for ActionCable broadcasts). %>
+
+<ul id="org_<%= Current.organization.id %>_tickets_list" class="divide-y divide-ink-700/50">
+  <% if tickets.empty? %>
+    <li class="p-10 text-center">
+      <div class="w-10 h-10 rounded-xl bg-ink-800 border border-ink-700 flex items-center justify-center mx-auto mb-3">
+        <%= icon "search-x", size: 20, class: "text-mute-500" %>
+      </div>
+      <p class="text-[13px] text-mute-400">No tickets match these filters.</p>
+      <% if params[:status].present? || params[:priority].present? || params[:assignment].present? %>
+        <%= link_to "Clear filters", tickets_path,
+              data: { turbo_frame: "tickets_list" },
+              class: "mt-2 inline-flex text-[12.5px] text-brand-300 hover:underline" %>
+      <% end %>
+    </li>
+  <% else %>
+    <% tickets.each do |ticket| %>
+      <%= render "row", ticket: ticket %>
+    <% end %>
+  <% end %>
+</ul>

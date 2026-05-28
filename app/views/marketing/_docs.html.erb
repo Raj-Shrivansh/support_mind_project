@@ -1,0 +1,44 @@
+<%# Docs — public summary of END_TO_END_TEST.md for the navbar Docs target. %>
+
+<section id="docs" class="py-20 border-t border-ink-800/80 scroll-mt-20">
+  <div class="max-w-[1200px] mx-auto px-6">
+    <div class="grid grid-cols-12 gap-8 items-start">
+      <div class="col-span-12 lg:col-span-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-brand-300 mb-2">
+          Docs
+        </div>
+        <h2 class="text-[32px] font-semibold tracking-tight leading-tight">
+          End-to-end client test guide
+        </h2>
+        <p class="text-[14px] text-mute-300 mt-4 leading-relaxed">
+          This section mirrors the live walkthrough in END_TO_END_TEST.md:
+          browser for the agent/admin side, curl for the visitor widget API,
+          and WebSocket checks for realtime behavior.
+        </p>
+      </div>
+
+      <div class="col-span-12 lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <% [
+          ["1", "Sign up two businesses", "Create Acme and Globex accounts to prove tenant isolation from the first step."],
+          ["2", "Mint a visitor widget session", "Call POST /api/v1/widget/sessions with the organization slug and use the returned JWT."],
+          ["3", "Open a conversation", "Use the widget API to create a conversation, post visitor messages, and load message history."],
+          ["4", "Reply from the dashboard", "Watch the agent inbox update live, send a reply, and verify the visitor can read it."],
+          ["5", "Upload knowledge", "Add text, URL, or PDF sources so ingestion creates chunks and embeddings for RAG answers."],
+          ["6", "Exercise escalation and SLA", "Configure rules, mark VIP customers, trigger low-confidence escalation, and run SLA breach detection."]
+        ].each do |num, title, copy| %>
+          <div class="card-elev p-5">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-md bg-brand-500/15 border border-brand-500/30 text-brand-300 flex items-center justify-center text-[12px] font-mono">
+                <%= num %>
+              </span>
+              <div>
+                <h3 class="text-[14px] font-semibold"><%= title %></h3>
+                <p class="text-[12.5px] text-mute-400 leading-relaxed mt-1"><%= copy %></p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>

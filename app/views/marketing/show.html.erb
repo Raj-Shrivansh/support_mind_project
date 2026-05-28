@@ -1,0 +1,19 @@
+<%# Phase 4.5.2 — Public marketing landing page.
+    Composed from section partials. Each partial is independently
+    editable — marketing can iterate on the hero or pricing without
+    touching the other sections. %>
+
+<% content_for :title, "SupportMind — AI-native customer support for product-led teams" %>
+
+<div class="min-h-screen bg-ink-900 text-mute-100">
+  <%= render "marketing/nav" %>
+  <%= render "marketing/hero" %>
+  <%= render "marketing/stats" %>
+  <%= render "marketing/features" %>
+  <%= render "marketing/showcase" %>
+  <%= render "marketing/integrations" %>
+  <%= render "marketing/pricing" %>
+  <%= render "marketing/docs" %>
+  <%= render "marketing/cta" %>
+  <%= render "marketing/footer" %>
+</div>

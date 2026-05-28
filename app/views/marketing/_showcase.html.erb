@@ -1,0 +1,116 @@
+<%# Showcase — 3 alternating-side rows (left/right/left) with a
+    feature visualization placeholder on the opposite side.
+    Each row pairs (a) a tag-pill, headline, copy, "Learn more" link
+    with (b) a card containing an iconic image of the feature. %>
+
+<section id="solutions" class="py-20 border-t border-ink-800/80 scroll-mt-20">
+  <div class="max-w-[1200px] mx-auto px-6 space-y-24">
+
+    <% [
+      ["Ground answers in uploaded knowledge", "Admins upload text, URL, or PDF sources. The ingestion job extracts content, chunks it, embeds it with pgvector, and marks sources ready for retrieval.", :knowledge, :left],
+      ["Move from chat to accountable workflow", "Low-confidence AI replies, VIP customers, manual escalation, and SLA breaches can create tickets with priority, assignment, and status transitions.", :workflow, :right],
+      ["Keep every tenant isolated", "Requests, services, ActionCable streams, RAG retrieval, escalation rules, and GraphQL reads all filter through organization boundaries.", :tenant, :left]
+    ].each_with_index do |(headline, desc, visual, side), i| %>
+      <div class="grid grid-cols-12 gap-8 items-center">
+
+        <%# Copy column. When side == :right, lg:order-2 pushes it visually to the right
+            on large screens (markup stays semantic / source-ordered). %>
+        <div class="col-span-12 lg:col-span-6 <%= side == :right ? 'lg:order-2' : '' %>">
+          <%= tag_pill "Feature 0#{i + 1}", :ai %>
+          <h2 class="text-[32px] font-semibold tracking-tight leading-tight mt-3"><%= headline %></h2>
+          <p class="text-[14.5px] text-mute-300 mt-4 max-w-[460px] leading-relaxed"><%= desc %></p>
+          <a href="#docs" class="inline-flex items-center gap-1.5 text-[13px] text-brand-300 mt-4 hover:underline">
+            Learn more <%= icon "arrow-right", size: 12 %>
+          </a>
+        </div>
+
+        <div class="col-span-12 lg:col-span-6 <%= side == :right ? 'lg:order-1' : '' %>">
+          <div class="card-elev overflow-hidden">
+            <div class="aspect-[16/10] bg-ink-850 p-5">
+              <% if visual == :knowledge %>
+                <div class="h-full grid grid-cols-5 gap-4">
+                  <div class="col-span-2 space-y-2">
+                    <% [["PDF", "ready", :ok], ["URL", "processing", :warn], ["Text", "ready", :ok]].each do |kind, status, pill_kind| %>
+                      <div class="rounded-md bg-ink-900 border border-ink-700 p-3">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[12px] font-semibold"><%= kind %> source</span>
+                          <%= tag_pill status, pill_kind %>
+                        </div>
+                        <div class="mt-3 space-y-1.5">
+                          <div class="h-1.5 rounded bg-mute-700 w-full"></div>
+                          <div class="h-1.5 rounded bg-mute-700 w-4/5"></div>
+                        </div>
+                      </div>
+                    <% end %>
+                  </div>
+                  <div class="col-span-3 rounded-md bg-ink-900 border border-brand-500/25 p-4 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center gap-2 text-brand-300 text-[12px] font-semibold">
+                        <%= icon "sparkles", size: 14 %> Retrieval context
+                      </div>
+                      <div class="mt-4 space-y-2">
+                        <% [100, 92, 76, 88].each do |w| %>
+                          <div class="h-2 rounded bg-brand-500/25" style="width:<%= w %>%"></div>
+                        <% end %>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center text-[10px] text-mute-400">
+                      <div class="rounded bg-ink-800 p-2">chunks</div>
+                      <div class="rounded bg-ink-800 p-2">vectors</div>
+                      <div class="rounded bg-ink-800 p-2">logs</div>
+                    </div>
+                  </div>
+                </div>
+              <% elsif visual == :workflow %>
+                <div class="h-full grid grid-cols-3 gap-3">
+                  <% [
+                    ["Low confidence", "create ticket", "text-rs-400"],
+                    ["VIP customer", "raise priority", "text-am-400"],
+                    ["SLA breach", "notify team", "text-cy-400"]
+                  ].each do |trigger, action, color| %>
+                    <div class="rounded-md bg-ink-900 border border-ink-700 p-4 flex flex-col justify-between">
+                      <div>
+                        <div class="<%= color %> mb-3"><%= icon "zap", size: 18 %></div>
+                        <h3 class="text-[13px] font-semibold leading-snug"><%= trigger %></h3>
+                        <p class="text-[11px] text-mute-400 mt-1">EscalationRule</p>
+                      </div>
+                      <div class="rounded bg-brand-500/15 border border-brand-500/25 text-brand-300 text-[11px] font-semibold px-2 py-1">
+                        <%= action %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% else %>
+                <div class="h-full grid grid-cols-2 gap-4">
+                  <% [["Acme Inc", "agent@acme.test"], ["Globex Corp", "agent@globex.test"]].each do |org, email| %>
+                    <div class="rounded-md bg-ink-900 border border-ink-700 p-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-md bg-brand-500/15 border border-brand-500/25 flex items-center justify-center text-brand-300">
+                          <%= icon "building-2", size: 16 %>
+                        </span>
+                        <div>
+                          <h3 class="text-[13px] font-semibold"><%= org %></h3>
+                          <p class="text-[10px] text-mute-500"><%= email %></p>
+                        </div>
+                      </div>
+                      <div class="mt-5 space-y-2">
+                        <% ["conversations", "tickets", "knowledge", "rules"].each do |row| %>
+                          <div class="flex items-center justify-between rounded bg-ink-800 px-2 py-1.5">
+                            <span class="text-[11px] text-mute-300"><%= row %></span>
+                            <%= icon "lock", size: 12, class: "text-em-400" %>
+                          </div>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    <% end %>
+
+  </div>
+</section>

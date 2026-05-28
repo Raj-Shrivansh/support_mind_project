@@ -1,0 +1,23 @@
+<%# Assignment filter tabs. "All" intentionally has no count badge —
+    it duplicates the status row's "All" count, so showing it here would
+    confuse users about whether the two "All"s represent the same set. %>
+<%
+  options = [
+    [ "All",        nil,          nil                              ],
+    [ "Mine",       "mine",       @conversation_counts.mine        ],
+    [ "Unassigned", "unassigned", @conversation_counts.unassigned  ]
+  ]
+%>
+<div class="flex items-center gap-1" data-testid="conversation-assignment-filters">
+  <% options.each do |label, value, count| %>
+    <% active = (params[:assignment].presence == value) || (value.nil? && params[:assignment].blank?) %>
+    <%= link_to conversations_path(status: params[:status], assignment: value),
+          data: { turbo_frame: "conversations_list" },
+          class: "tab #{active ? 'tab--active' : ''}" do %>
+      <%= label %>
+      <% if count %>
+        <span class="text-[10.5px] font-mono text-mute-500 ml-1 tabular-nums"><%= count %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

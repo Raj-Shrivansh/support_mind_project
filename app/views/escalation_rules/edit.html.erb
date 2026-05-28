@@ -1,0 +1,19 @@
+<%# Edit escalation rule — dark UI. %>
+<% content_for :title, "Edit Escalation Rule · SupportMind" %>
+<% breadcrumb "Escalation Rules", "Edit" %>
+
+<div class="max-w-2xl mx-auto space-y-5">
+  <div>
+    <%= link_to escalation_rules_path,
+          class: "inline-flex items-center gap-1.5 text-[12.5px] text-mute-400 hover:text-mute-200 transition-colors mb-3" do %>
+      <%= icon "arrow-left", size: 14 %> Back to Escalation Rules
+    <% end %>
+    <h1 class="text-[16px] font-semibold">Edit rule</h1>
+    <p class="text-[13px] text-mute-400 mt-1">
+      Changes take effect immediately — AutoEscalator (and SlaBreachDetectionJob, for sla_breach rules)
+      reads the latest active rules on every fire.
+    </p>
+  </div>
+
+  <%= render "form", rule: @rule, submit_label: "Save changes" %>
+</div>

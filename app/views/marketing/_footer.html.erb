@@ -1,0 +1,52 @@
+<%# Footer — 5-column layout: 1 brand column + 3 link columns + 1 spacer.
+    Year is interpolated dynamically so we don't ship a "© 2026" line
+    that goes stale in January. %>
+
+<footer class="py-12 border-t border-ink-800/80">
+
+  <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-8">
+
+    <%# Brand column — spans 2 grid columns on mobile so it doesn't squish %>
+    <div class="col-span-2">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="w-8 h-8 rounded-md bg-gradient-to-br from-brand-500 to-cy-500 flex items-center justify-center text-white">
+          <%= icon "sparkles", size: 16 %>
+        </span>
+        <span class="text-[15px] font-semibold">SupportMind</span>
+      </div>
+      <p class="text-[12.5px] text-mute-400 leading-relaxed max-w-xs">
+        Multi-tenant AI support app with RAG, realtime chat, escalation, SLA tracking, and GraphQL.
+      </p>
+    </div>
+
+    <%# Link columns %>
+    <% [
+      [ "Product",   [["Features", "#product"], ["Solutions", "#solutions"], ["Workflow", "#workflow"], ["Pricing", "#pricing"]] ],
+      [ "Build",     [["Stack", "#product"], ["RAG", "#solutions"], ["Escalation", "#solutions"], ["GraphQL", "#pricing"]] ],
+      [ "Resources", [["Docs", "#docs"], ["End-to-end test", "#docs"], ["Create workspace", new_user_registration_path]] ]
+    ].each do |heading, items| %>
+      <div>
+        <div class="text-[10.5px] font-semibold uppercase tracking-wider text-mute-400 mb-3"><%= heading %></div>
+        <ul class="space-y-2 text-[12.5px]">
+          <% items.each do |label, href| %>
+            <li>
+              <a href="<%= href %>" class="text-mute-300 hover:text-mute-100 transition-colors"><%= label %></a>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+  </div>
+
+  <%# Legal strip %>
+  <div class="max-w-[1200px] mx-auto px-6 mt-10 pt-6 border-t border-ink-800/80 flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-mute-500">
+    <span>&copy; <%= Date.current.year %> SupportMind, Inc.</span>
+    <div class="flex items-center gap-4">
+      <a href="#docs" class="hover:text-mute-200 transition-colors">Docs</a>
+      <%= link_to "Sign in", new_user_session_path, class: "hover:text-mute-200 transition-colors" %>
+      <%= link_to "Sign up", new_user_registration_path, class: "hover:text-mute-200 transition-colors" %>
+    </div>
+  </div>
+
+</footer>

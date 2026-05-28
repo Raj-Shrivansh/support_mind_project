@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="h-full"
+      data-controller="theme"
+      data-theme-target="html">
+  <head>
+    <title><%= content_for(:title) || "SupportMind AI" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Google Fonts — Inter (UI) + JetBrains Mono (code/numbers) %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <%# Tailwind v4 builds to app/assets/builds/tailwind.css %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+
+    <%# Hotwire — Turbo + Stimulus %>
+    <%= javascript_importmap_tags %>
+
+    <%# Phase 4.5.1 — Lucide icons are now server-rendered SVG via the
+        `lucide-rails` gem and the `icon` helper in UiHelper. No CDN, no JS
+        re-init hooks on Turbo navigations, no FOUC. %>
+
+    <%# Restore theme from localStorage before first paint %>
+    <script>
+      (function(){
+        try {
+          var t = localStorage.getItem('sm:theme');
+          if (t) document.documentElement.setAttribute('data-theme', t);
+        } catch(e){}
+      })();
+    </script>
+  </head>
+
+  <body class="font-sans antialiased text-mute-100 bg-ink-900 selection:bg-brand-500/40 h-full">
+
+    <% if user_signed_in? %>
+      <%# Full app shell: sidebar + main column (topbar + content) %>
+      <div class="flex h-screen w-screen bg-ink-900 overflow-hidden">
+
+        <%# ── Sidebar ── %>
+        <%= render "shared/sidebar" %>
+
+        <%# ── Main column ── %>
+        <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+          <%# ── Topbar ── %>
+          <%= render "shared/topbar" %>
+
+          <%# ── Page content ── %>
+          <main id="main-content" class="flex-1 min-h-0 overflow-hidden">
+            <%= yield %>
+          </main>
+        </div>
+      </div>
+
+    <% else %>
+      <%# Unauthenticated — simple pass-through (Devise uses auth layout) %>
+      <%= render "shared/flash" %>
+      <main><%= yield %></main>
+    <% end %>
+
+    <%# Toast container — toasts rendered here via Stimulus %>
+    <div id="toasts"
+         class="fixed bottom-4 right-4 z-[1000] flex flex-col gap-2 w-[360px] max-w-[calc(100vw-2rem)]"
+         aria-live="polite"
+         data-controller="toast"
+         data-toast-target="container"></div>
+
+    <%# Command palette host %>
+    <div id="cmdk" class="hidden fixed inset-0 z-[900]" aria-hidden="true"></div>
+
+  </body>
+</html>

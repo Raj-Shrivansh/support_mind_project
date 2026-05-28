@@ -1,0 +1,21 @@
+<%# Status filter tabs — dark UI. Counts wired in 4.5.6 from
+    @conversation_counts (ConversationListStats Result). %>
+<%
+  options = [
+    [ "All",     nil,       @conversation_counts.all     ],
+    [ "Active",  "active",  @conversation_counts.active  ],
+    [ "Snoozed", "snoozed", @conversation_counts.snoozed ],
+    [ "Closed",  "closed",  @conversation_counts.closed  ]
+  ]
+%>
+<div class="flex items-center gap-1" data-testid="conversation-status-filters">
+  <% options.each do |label, value, count| %>
+    <% active = (params[:status].presence == value) || (value.nil? && params[:status].blank?) %>
+    <%= link_to conversations_path(status: value, assignment: params[:assignment]),
+          data: { turbo_frame: "conversations_list" },
+          class: "tab #{active ? 'tab--active' : ''}" do %>
+      <%= label %>
+      <span class="text-[10.5px] font-mono text-mute-500 ml-1 tabular-nums"><%= count %></span>
+    <% end %>
+  <% end %>
+</div>

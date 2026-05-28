@@ -1,0 +1,360 @@
+<%# Dashboard — KPI row + AI insights + charts + live activity + agents.
+    Matches hifi screens/dashboard.js exactly. %>
+
+<% content_for :title, "Dashboard · SupportMind" %>
+<% breadcrumb current_user.organization.name, "Dashboard" %>
+
+<div class="h-full scroll-y px-5 py-5">
+
+  <%# ── Page header ── %>
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <div class="min-w-0">
+      <div class="text-[11px] font-medium uppercase tracking-wider text-mute-400 mb-1">Overview</div>
+      <h1 class="text-[26px] font-semibold tracking-tight">
+        Good <%= Time.current.hour < 12 ? "morning" : Time.current.hour < 17 ? "afternoon" : "evening" %>,
+        <%= current_user.name.split(" ").first %>
+      </h1>
+      <p class="text-[13px] text-mute-400 mt-1">
+        <span class="text-mute-200 font-medium"><%= @stats[:open_tickets] || 0 %></span> tickets need your review ·
+        <span class="text-em-400 font-medium">Brain</span> resolved
+        <span class="text-em-400 font-medium"><%= @stats[:resolved_today] || 0 %></span> today.
+      </p>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button class="h-8 px-3 rounded-md text-[12.5px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 flex items-center gap-1.5 text-mute-300 transition-colors">
+        <%= icon "calendar", size: 14 %> Last 7 days
+        <%= icon "chevron-down", size: 12, class: "text-mute-500" %>
+      </button>
+      <button class="h-8 px-3 rounded-md text-[12.5px] font-medium text-mute-100 bg-brand-500/15 border border-brand-500/30 hover:bg-brand-500/25 flex items-center gap-1.5 text-brand-300 transition-colors">
+        <%= icon "sparkles", size: 14, class: "text-brand-300" %>
+        <span class="text-brand-200">AI summary</span>
+      </button>
+    </div>
+  </div>
+
+  <%# ── KPI row — 5 metric cards (Phase 5.9: Median FRT + SLA met % come
+      back as REAL fields, backed by Phase 5.5/5.6 SLA infrastructure;
+      CSAT stays out — still no survey infra). Layout: 1-col on mobile,
+      2-col on sm, 5-col on lg+. %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+
+    <%# Open tickets — REAL %>
+    <div class="card p-4 flex flex-col gap-2 hover:border-ink-600 transition-colors" data-testid="kpi-open-tickets">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">Open tickets</span>
+        <span class="w-7 h-7 rounded-lg bg-ink-700/60 flex items-center justify-center text-mute-300">
+          <%= icon "inbox", size: 14 %>
+        </span>
+      </div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-[26px] font-semibold tracking-tight tabular-nums"><%= @stats.open_tickets %></span>
+        <%= render "shared/delta_pill", value: @stats.open_tickets_delta_7d %>
+      </div>
+      <%# The 7-bar sparkline behind Open tickets is "open count, daily" but
+          we don't snapshot that yet. Use the day-of-week ticket volume from
+          the service as a directionally-correct shape. %>
+      <%= render "shared/sparkline", data: @stats.ticket_volume_7d, color: "text-mute-400" %>
+    </div>
+
+    <%# AI resolution — REAL (% non-fallback AiLogs over the last 7 days) %>
+    <div class="card p-4 flex flex-col gap-2 hover:border-ink-600 transition-colors" data-testid="kpi-ai-resolution">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">AI resolution</span>
+        <span class="w-7 h-7 rounded-lg bg-ink-700/60 flex items-center justify-center text-mute-300">
+          <%= icon "sparkles", size: 14, class: "text-brand-400" %>
+        </span>
+      </div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-[26px] font-semibold tracking-tight tabular-nums"><%= @stats.ai_resolution_rate_percent %>%</span>
+        <%= render "shared/delta_pill", value: @stats.ai_resolution_rate_delta %>
+      </div>
+      <%# We don't store daily AI-rate history yet; use a flat-line shape
+          centered on today's rate. When daily snapshots land (Phase 9),
+          this becomes a real timeseries. %>
+      <%= render "shared/sparkline", data: Array.new(7, @stats.ai_resolution_rate_percent), color: "text-brand-400" %>
+    </div>
+
+    <%# Median FRT — REAL (Phase 5.9). nil → em-dash (honest empty state). %>
+    <div class="card p-4 flex flex-col gap-2 hover:border-ink-600 transition-colors" data-testid="kpi-median-frt">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">Median FRT</span>
+        <span class="w-7 h-7 rounded-lg bg-ink-700/60 flex items-center justify-center text-mute-300">
+          <%= icon "clock", size: 14 %>
+        </span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <% if @stats.median_frt_minutes.nil? %>
+          <span class="text-[26px] font-semibold tracking-tight text-mute-500">—</span>
+        <% elsif @stats.median_frt_minutes < 60 %>
+          <span class="text-[26px] font-semibold tracking-tight tabular-nums"><%= @stats.median_frt_minutes.to_i %></span>
+          <span class="text-[12.5px] text-mute-400">min</span>
+        <% else %>
+          <% hours = (@stats.median_frt_minutes / 60.0).round(1) %>
+          <span class="text-[26px] font-semibold tracking-tight tabular-nums"><%= hours %></span>
+          <span class="text-[12.5px] text-mute-400">hr</span>
+        <% end %>
+      </div>
+      <p class="text-[11px] text-mute-500">First-response time · 7 days</p>
+    </div>
+
+    <%# SLA met % — REAL (Phase 5.9). nil → em-dash. Color hints by tier. %>
+    <%
+      sla_pct = @stats.sla_met_percent
+      sla_color = case
+                  when sla_pct.nil?  then "text-mute-500"
+                  when sla_pct >= 95 then "text-em-400"
+                  when sla_pct >= 80 then "text-am-400"
+                  else                    "text-rs-400"
+                  end
+    %>
+    <div class="card p-4 flex flex-col gap-2 hover:border-ink-600 transition-colors" data-testid="kpi-sla">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">SLA met</span>
+        <span class="w-7 h-7 rounded-lg bg-ink-700/60 flex items-center justify-center text-mute-300">
+          <%= icon "shield-check", size: 14 %>
+        </span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <% if sla_pct.nil? %>
+          <span class="text-[26px] font-semibold tracking-tight text-mute-500">—</span>
+        <% else %>
+          <span class="text-[26px] font-semibold tracking-tight tabular-nums <%= sla_color %>"><%= sla_pct %>%</span>
+        <% end %>
+      </div>
+      <p class="text-[11px] text-mute-500">First-response within target · 7 days</p>
+    </div>
+
+    <%# New customers — REAL %>
+    <div class="card p-4 flex flex-col gap-2 hover:border-ink-600 transition-colors" data-testid="kpi-new-customers">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">New customers</span>
+        <span class="w-7 h-7 rounded-lg bg-ink-700/60 flex items-center justify-center text-mute-300">
+          <%= icon "user-plus", size: 14 %>
+        </span>
+      </div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-[26px] font-semibold tracking-tight tabular-nums"><%= @stats.new_customers_7d %></span>
+        <%= render "shared/delta_pill", value: @stats.new_customers_delta %>
+      </div>
+      <%# Same caveat as AI resolution: no daily snapshot history yet,
+          so flat-line at today's count. %>
+      <%= render "shared/sparkline", data: Array.new(7, @stats.new_customers_7d), color: "text-mute-300" %>
+    </div>
+
+  </div>
+
+  <%# Phase 4.5.8 — AI insights ribbon REMOVED. The two cards
+      ("Refund-related tickets up 38%", "Macro 'Reset password'
+      outperformed AI") were hardcoded demo content. Real Brain
+      insights require forecasting / anomaly detection
+      infrastructure, deferred to Phase 9+. %>
+
+  <%# ── Main chart grid ── %>
+  <div class="grid grid-cols-12 gap-4 mb-4">
+
+    <%# ── Phase 6.9 — Volume bar chart (ApexCharts) — 8 cols ──
+        Replaces the inline-SVG `<rect>` bars from 4.5.5. The Stimulus
+        controller (`apex_bar_controller.js`) lazy-loads ApexCharts and
+        renders an interactive chart with tooltips + today-accented
+        last bar. `accent_last` matches the previous SVG's cyan-on-today
+        styling. Day labels come through as ApexCharts categories. %>
+    <section class="col-span-12 xl:col-span-8 card p-4" data-testid="ticket-volume-chart">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-[14px] font-semibold">Ticket volume · 7 days</h3>
+          <p class="text-[12px] text-mute-400">
+            <%= number_with_delimiter(@stats.total_tickets_7d) %> total tickets ·
+            <span class="<%= @stats.ticket_volume_delta_pct.start_with?('-') ? 'text-am-400' : 'text-em-400' %>"><%= @stats.ticket_volume_delta_pct %></span>
+            vs prev week
+          </p>
+        </div>
+        <div class="hidden sm:flex items-center gap-3">
+          <span class="inline-flex items-center gap-1 text-[11.5px] text-mute-300">
+            <span class="w-2 h-2 rounded-sm bg-brand-500 inline-block"></span>Tickets
+          </span>
+          <span class="inline-flex items-center gap-1 text-[11.5px] text-mute-300">
+            <span class="w-2 h-2 rounded-sm bg-cy-500 inline-block"></span>Today
+          </span>
+        </div>
+      </div>
+      <%
+        volume_categories = (0..6).map { |i| (6 - i).days.ago.strftime("%a") }
+        volume_series     = @stats.ticket_volume_7d
+      %>
+      <div data-testid="apex-bar-mount"
+           data-controller="apex-bar"
+           data-apex-bar-categories-value="<%= volume_categories.to_json %>"
+           data-apex-bar-series-value="<%= volume_series.to_json %>"
+           data-apex-bar-series-name-value="Tickets"
+           data-apex-bar-accent-last-value="true"
+           data-apex-bar-height-value="180"></div>
+    </section>
+
+    <%# ── Phase 6.9 — Channels donut (ApexCharts) — 4 cols ──
+        Replaces the SVG `<circle stroke-dasharray>` slices. ApexCharts
+        donut takes parallel `series` + `labels` + `colors` arrays. The
+        breakdown helper already returns each slice's color, so we
+        unzip the array into three parallel lists. Center label still
+        says "{total} conversations" — matches the prior empty-state
+        copy. %>
+    <section class="col-span-12 xl:col-span-4 card p-4" data-testid="channels-donut">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-[14px] font-semibold">Channels</h3>
+        <button class="text-mute-400 hover:text-mute-100">
+          <%= icon "more-horizontal", size: 16 %>
+        </button>
+      </div>
+      <div class="flex items-center gap-4">
+        <%
+          breakdown    = @stats.channels_breakdown
+          donut_labels = breakdown.map { |s| s[:label] }
+          donut_series = breakdown.map { |s| s[:count] }
+          donut_colors = breakdown.map { |s| s[:color] }
+        %>
+        <div class="shrink-0 w-[200px]">
+          <div data-testid="apex-donut-mount"
+               data-controller="apex-donut"
+               data-apex-donut-labels-value="<%= donut_labels.to_json %>"
+               data-apex-donut-series-value="<%= donut_series.to_json %>"
+               data-apex-donut-colors-value="<%= donut_colors.to_json %>"
+               data-apex-donut-total-label-value="conversations"
+               data-apex-donut-height-value="200"></div>
+        </div>
+        <ul class="flex-1 space-y-1.5">
+          <% total = @stats.channels_total %>
+          <% breakdown.each do |channel| %>
+            <li class="flex items-center gap-2 text-[12px]">
+              <span class="w-2 h-2 rounded-sm shrink-0" style="background:<%= channel[:color] %>"></span>
+              <span class="flex-1 text-mute-200"><%= channel[:label] %></span>
+              <span class="font-mono text-mute-400 tabular-nums">
+                <%= total.zero? ? "0%" : "#{(channel[:count] * 100 / total.to_f).round}%" %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <%# ── Phase 6.9 — Trend chart row ──
+      Two NEW line charts (no prior SVG version). Both backed by the
+      `org_daily_stats` matview via DashboardStatsService#frt_trend_7d
+      and #ai_resolution_trend_7d. Series values may include `null`
+      for days with no activity — the controller's `connectNulls: false`
+      draws a gap rather than connecting to zero. %>
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+
+    <%# First-response trend — REAL — line chart %>
+    <% frt_categories = @stats.frt_trend_7d.map { |p| p[:day].strftime("%a") } %>
+    <% frt_series     = @stats.frt_trend_7d.map { |p| p[:value] } %>
+    <% frt_nonnull    = frt_series.compact %>
+    <section class="card p-4" data-testid="frt-trend-chart">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-[14px] font-semibold">First-response trend · 7 days</h3>
+          <p class="text-[12px] text-mute-400">
+            <% if frt_nonnull.any? %>
+              Range
+              <span class="text-mute-200 font-medium tabular-nums"><%= frt_nonnull.min %></span>–<span class="text-mute-200 font-medium tabular-nums"><%= frt_nonnull.max %></span>
+              min · daily median
+            <% else %>
+              No first-response activity yet this week.
+            <% end %>
+          </p>
+        </div>
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">FRT (min)</span>
+      </div>
+      <div data-testid="apex-line-frt-mount"
+           data-controller="apex-line"
+           data-apex-line-categories-value="<%= frt_categories.to_json %>"
+           data-apex-line-series-value="<%= frt_series.to_json %>"
+           data-apex-line-series-name-value="Median FRT"
+           data-apex-line-y-suffix-value=" min"
+           data-apex-line-color-value="#22d3ee"
+           data-apex-line-height-value="180"></div>
+    </section>
+
+    <%# AI resolution trend — REAL — line chart %>
+    <% ai_categories = @stats.ai_resolution_trend_7d.map { |p| p[:day].strftime("%a") } %>
+    <% ai_series     = @stats.ai_resolution_trend_7d.map { |p| p[:value] } %>
+    <% ai_nonnull    = ai_series.compact %>
+    <section class="card p-4" data-testid="ai-resolution-trend-chart">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-[14px] font-semibold">AI resolution trend · 7 days</h3>
+          <p class="text-[12px] text-mute-400">
+            <% if ai_nonnull.any? %>
+              Range
+              <span class="text-mute-200 font-medium tabular-nums"><%= ai_nonnull.min %></span>%–<span class="text-mute-200 font-medium tabular-nums"><%= ai_nonnull.max %></span>%
+              · daily success rate
+            <% else %>
+              No AI activity yet this week.
+            <% end %>
+          </p>
+        </div>
+        <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">% resolved</span>
+      </div>
+      <div data-testid="apex-line-ai-mount"
+           data-controller="apex-line"
+           data-apex-line-categories-value="<%= ai_categories.to_json %>"
+           data-apex-line-series-value="<%= ai_series.to_json %>"
+           data-apex-line-series-name-value="AI resolution"
+           data-apex-line-y-suffix-value="%"
+           data-apex-line-color-value="#6366f1"
+           data-apex-line-height-value="180"></div>
+    </section>
+  </div>
+
+  <%# ── Top agents leaderboard — REAL (Phase 5.9). Ranked by reply
+       volume in the last 7 days; tickets_resolved is the secondary
+       stat (and tiebreaker). Empty agents → friendly empty state. %>
+  <section class="card p-4" data-testid="top-agents">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h3 class="text-[14px] font-semibold">Top agents</h3>
+        <p class="text-[12px] text-mute-400">Most active responders · 7 days</p>
+      </div>
+      <span class="text-[11px] font-medium uppercase tracking-wider text-mute-400">
+        <%= pluralize(@stats.top_agents.size, "agent") %>
+      </span>
+    </div>
+
+    <% if @stats.top_agents.empty? %>
+      <div class="flex flex-col items-center justify-center py-10 text-center gap-2">
+        <%= icon "users", size: 20, class: "text-ink-700" %>
+        <p class="text-[12.5px] text-mute-400">No agent activity in the last 7 days yet.</p>
+      </div>
+    <% else %>
+      <ul class="divide-y divide-ink-800">
+        <% max_replies = @stats.top_agents.first[:replies].to_f %>
+        <% @stats.top_agents.each_with_index do |agent, i| %>
+          <%
+            initials = agent[:name].to_s.split(" ").first(2).map(&:first).join.upcase
+            tone = (agent[:name].to_s.bytes.sum % 7) + 2
+            bar_width = max_replies.zero? ? 0 : ((agent[:replies] / max_replies) * 100).round
+          %>
+          <li class="py-2.5 flex items-center gap-3">
+            <span class="w-5 text-[11px] font-mono text-mute-500 text-right shrink-0"><%= i + 1 %></span>
+            <span class="avatar avatar-md shrink-0" data-tone="<%= tone %>"><%= initials %></span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-[13px] font-medium text-mute-100 truncate"><%= agent[:name] %></span>
+                <span class="text-[11.5px] text-mute-400 tabular-nums shrink-0">
+                  <span class="text-mute-200 font-medium"><%= agent[:replies] %></span> replies
+                  <% if agent[:tickets_resolved] > 0 %>
+                    · <span class="text-em-400"><%= agent[:tickets_resolved] %></span> resolved
+                  <% end %>
+                </span>
+              </div>
+              <%# Inline horizontal bar showing relative reply volume. %>
+              <div class="mt-1 h-1 rounded-full bg-ink-800 overflow-hidden">
+                <div class="h-full bg-brand-500" style="width: <%= bar_width %>%"></div>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+</div>

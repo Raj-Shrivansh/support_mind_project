@@ -1,0 +1,35 @@
+<%# Forgot password — dark card centered on the auth layout. %>
+
+<% content_for :auth_header_link do %>
+  <%= link_to "← Back to sign in", new_user_session_path, class: "text-[12.5px] text-mute-400 hover:text-mute-100 transition-colors" %>
+<% end %>
+
+<div class="w-full max-w-[400px]">
+  <div class="w-10 h-10 rounded-lg bg-brand-500/15 border border-brand-500/30 flex items-center justify-center mb-4">
+    <%= icon "key-round", size: 20, class: "text-brand-300" %>
+  </div>
+
+  <h1 class="text-[24px] font-semibold tracking-tight">Reset your password</h1>
+  <p class="text-[13px] text-mute-400 mt-1.5">Enter your email and we'll send a link to reset.</p>
+
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name),
+               html: { method: :post, class: "space-y-3 mt-5" }) do |f| %>
+
+    <%= render "devise/shared/error_messages", resource: resource %>
+
+    <%= form_field label: "Email" do %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true,
+            placeholder: "you@acme.com",
+            class: "flex-1 bg-transparent outline-none text-[13.5px] text-mute-100 placeholder:text-mute-500" %>
+    <% end %>
+
+    <%= f.submit "Send reset link",
+          class: "w-full h-10 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[13.5px] font-semibold transition-colors cursor-pointer" %>
+
+  <% end %>
+
+  <p class="text-[12px] text-mute-400 mt-5 text-center">
+    Remembered it?
+    <%= link_to "Sign in", new_user_session_path, class: "text-brand-300 hover:underline" %>
+  </p>
+</div>

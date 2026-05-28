@@ -1,0 +1,11 @@
+<%# Typing pill — dark UI. Auto-hides after 3s via auto-hide controller. %>
+<div id="conversation_<%= conversation.id %>_typing_indicator"
+     data-controller="auto-hide"
+     data-auto-hide-delay-value="3000"
+     data-typer-key="<%= typer_key %>"
+     class="flex items-center gap-2 px-1 py-1 text-[12px] text-mute-400 italic">
+  <span class="typing" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </span>
+  <span aria-live="polite"><%= typer_label %> is typing…</span>
+</div>

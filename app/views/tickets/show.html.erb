@@ -1,0 +1,69 @@
+<%# Ticket detail — renders inside Turbo Frame "ticket_detail" in the 3-pane inbox.
+    Two-column: left = thread, right = info sidebar + AI rail. %>
+
+<% content_for :title, "Ticket ##{@ticket.id} · SupportMind" %>
+
+<%= turbo_frame_tag "ticket_detail" do %>
+<div class="flex h-full">
+
+  <%# ── Main column: header + thread + reply ── %>
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <%# Header %>
+    <div class="px-5 py-4 border-b border-ink-700/80 shrink-0">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap mb-1">
+            <span class="font-mono text-[11px] text-mute-500">#<%= @ticket.id %></span>
+            <%= render "status_badge", status: @ticket.status %>
+            <%= render "priority_badge", priority: @ticket.priority %>
+          </div>
+          <h1 class="text-[15px] font-semibold truncate"><%= @ticket.subject %></h1>
+          <p class="text-[11.5px] text-mute-400 mt-0.5">
+            Escalated <%= time_ago_in_words(@ticket.escalated_at) %> ago
+            <% if @ticket.assigned_user %>
+              · Assigned to <span class="text-mute-200 font-medium"><%= @ticket.assigned_user.display_name %></span>
+            <% else %>
+              · <span class="text-mute-500 italic">Unassigned</span>
+            <% end %>
+          </p>
+        </div>
+        <%# Action buttons %>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <%= render "actions", ticket: @ticket %>
+        </div>
+      </div>
+    </div>
+
+    <%# Message thread %>
+    <div class="flex-1 scroll-y px-5 py-4">
+      <% if @messages.empty? %>
+        <div class="flex flex-col items-center justify-center h-40 text-center">
+          <p class="text-[13px] text-mute-400">No messages yet in this thread.</p>
+        </div>
+      <% else %>
+        <ol class="space-y-4">
+          <% @messages.each do |message| %>
+            <%= render "conversations/message", message: message %>
+          <% end %>
+        </ol>
+      <% end %>
+    </div>
+
+    <%# Reply bar %>
+    <div class="px-5 pb-4 pt-2 border-t border-ink-700/80 shrink-0">
+      <div class="text-[11.5px] text-mute-400 text-center">
+        Replies happen in the
+        <%= link_to "conversation", conversation_path(@ticket.conversation),
+              class: "text-brand-300 hover:underline font-medium" %>.
+      </div>
+    </div>
+  </div>
+
+  <%# ── Right sidebar: ticket info ── %>
+  <aside class="hidden lg:flex flex-col w-[260px] shrink-0 border-l border-ink-700/80 bg-ink-850/30 scroll-y">
+    <%= render "sidebar", ticket: @ticket, assignable_users: @assignable_users %>
+  </aside>
+
+</div>
+<% end %>

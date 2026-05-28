@@ -1,0 +1,20 @@
+<%# Stats strip — 4 KPI cards spanning between hero and features.
+    Numbers are aspirational/illustrative; treat as marketing copy
+    not real metrics. Will swap for real data via a dashboard query
+    once we have customers (Phase 9 polish). %>
+
+<section id="workflow" class="border-y border-ink-800/80 bg-ink-850/30 py-10 scroll-mt-20">
+  <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+    <% [
+      ["20",    "database migrations", "text-brand-400"],
+      ["109",   "RSpec files",         "text-cy-400"],
+      ["6.8",   "latest phase",        "text-am-400"],
+      ["E2E",   "client test guide",   "text-em-400"]
+    ].each do |number, label, color| %>
+      <div class="text-center">
+        <div class="text-[40px] font-semibold tracking-tight <%= color %> tabular-nums"><%= number %></div>
+        <div class="text-[11px] font-mono uppercase tracking-wider text-mute-500 mt-1"><%= label %></div>
+      </div>
+    <% end %>
+  </div>
+</section>

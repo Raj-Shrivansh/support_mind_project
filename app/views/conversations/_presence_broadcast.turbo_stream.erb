@@ -1,0 +1,12 @@
+<%# Phase 3.7 — payload sent by PresenceChannel on visitor 0↔1 transitions,
+    and via #transmit to a single agent on their #subscribed callback.
+    Replaces the pill placeholder in-place. The HTML partial is named
+    differently (presence_pill.html.erb) to avoid the format-resolution
+    recursion bug we hit in Phase 3.6. %>
+
+<%= turbo_stream.replace "conversation_#{conversation.id}_presence_pill" do %>
+  <%= render "conversations/presence_pill",
+              conversation: conversation,
+              online:       online,
+              label:        label %>
+<% end %>

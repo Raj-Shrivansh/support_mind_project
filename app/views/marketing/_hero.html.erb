@@ -1,0 +1,142 @@
+<%# Hero — 50/50 split (lg+):
+      Left: tagline pill, h1 with gradient highlight, sub-copy, two CTAs,
+      proof bullets.
+      Right: mock app preview (chrome bar + 3-pane inbox composition).
+    Below: logo strip (social proof). %>
+
+<section class="bg-aurora pt-16 pb-20">
+  <div class="max-w-[1200px] mx-auto px-6 grid grid-cols-12 gap-8 items-center">
+
+    <%# ── Copy column ── %>
+    <div class="col-span-12 lg:col-span-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/[0.12] border border-brand-500/30 text-brand-200 text-[12px] mb-5">
+        <%= icon "sparkles", size: 12 %>
+        <span>Rails, Hotwire, ActionCable, pgvector, and OpenAI in one support workspace</span>
+      </div>
+
+      <h1 class="text-[clamp(36px,5vw,56px)] font-semibold tracking-tight leading-[1.05]">
+        SupportMind
+        <span class="text-brand-300">answers from your knowledge base</span><br/>
+        and escalates the rest.
+      </h1>
+
+      <p class="text-[16px] text-mute-300 mt-5 max-w-[520px] leading-relaxed">
+        A multi-tenant AI support app with a visitor widget API, realtime agent inbox, RAG knowledge ingestion, SLA tracking, escalation rules, and GraphQL access.
+      </p>
+
+      <div class="flex items-center gap-2 mt-7 flex-wrap">
+        <%= link_to new_user_registration_path,
+              class: "h-11 px-5 rounded-lg bg-brand-500 hover:bg-brand-400 text-white text-[14px] font-semibold flex items-center gap-2 shadow-glow transition-colors" do %>
+          Create workspace <%= icon "arrow-right", size: 14 %>
+        <% end %>
+        <a href="#docs" class="h-11 px-5 rounded-lg bg-ink-800 border border-ink-700 hover:border-ink-600 text-[14px] font-medium flex items-center gap-2 transition-colors">
+          <%= icon "book-open", size: 14, class: "text-mute-300" %>Run end-to-end test
+        </a>
+      </div>
+
+      <div class="flex items-center gap-4 mt-6 text-[12px] text-mute-400 flex-wrap">
+        <% [ "Tenant-scoped data", "Realtime chat", "Auditable AI logs" ].each do |proof| %>
+          <span class="flex items-center gap-1.5">
+            <%= icon "check", size: 12, class: "text-em-400" %><%= proof %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+
+    <%# ── Mock app preview column ──
+        Static markup — this is illustrative, NOT a live screenshot of the
+        real app. If/when the dashboard's visual identity drifts from this
+        mock, we update the mock; the dashboard itself is owned by 4.5.5. %>
+    <div class="col-span-12 lg:col-span-6">
+      <div class="rounded-2xl bg-ink-850 border border-ink-700 shadow-pop overflow-hidden">
+
+        <%# Browser chrome %>
+        <div class="px-3 py-2.5 flex items-center gap-1.5 border-b border-ink-700/80">
+          <span class="w-2.5 h-2.5 rounded-full bg-rs-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-am-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-em-500"></span>
+          <span class="font-mono text-[10.5px] text-mute-500 mx-auto pr-12">app.supportmind.ai/inbox</span>
+        </div>
+
+        <div class="flex h-[420px]">
+
+          <%# Left mini-sidebar %>
+          <aside class="w-[150px] shrink-0 p-3 space-y-1.5 bg-ink-900/40 border-r border-ink-700/80 text-[11px]">
+            <div class="text-[9px] uppercase tracking-wider text-mute-500 font-semibold mt-1">Inbox</div>
+            <% [["All · 24", false], ["Mine · 6", true], ["Awaiting · 4", false], ["Snoozed · 3", false]].each do |label, active| %>
+              <div class="px-2 py-1 rounded <%= active ? 'bg-brand-500/[0.12] text-mute-100 font-semibold' : 'text-mute-400' %>"><%= label %></div>
+            <% end %>
+            <div class="text-[9px] uppercase tracking-wider text-mute-500 font-semibold mt-3">Rules</div>
+            <% ["Low confidence", "VIP customer", "SLA breach"].each do |policy| %>
+              <div class="px-2 py-1 rounded flex items-center gap-1.5">
+                <span class="w-5 h-3 rounded-full bg-brand-500 relative">
+                  <span class="absolute right-0.5 top-0.5 w-2 h-2 rounded-full bg-white"></span>
+                </span>
+                <span class="text-brand-200"><%= policy %></span>
+              </div>
+            <% end %>
+          </aside>
+
+          <%# Center: ticket list %>
+          <div class="flex-1 p-3 space-y-2 overflow-hidden text-[11px]">
+            <%
+              # Fake ticket rows — each gets a deterministic avatar tone via avatar_for.
+              tickets = [
+                { name: "Hannah G.", badge: tag_pill("SLA 2m",   :danger), bar: 90 },
+                { name: "Diego P.",  badge: tag_pill("✦ draft",  :ai),    bar: 86 },
+                { name: "Riya S.",   badge: nil,                            bar: 82 },
+                { name: "Tomás A.",  badge: nil,                            bar: 78 },
+                { name: "Hiro Y.",   badge: nil,                            bar: 74 }
+              ]
+            %>
+            <% tickets.each_with_index do |t, i| %>
+              <div class="card p-2 <%= i == 0 ? 'border-brand-500/40 bg-brand-500/[0.08]' : '' %>">
+                <div class="flex items-center gap-2">
+                  <%= avatar_for t[:name], size: :sm %>
+                  <span class="font-semibold truncate flex-1"><%= t[:name] %></span>
+                  <%= t[:badge] %>
+                  <span class="text-[9px] font-mono text-mute-500"><%= i + 1 %>m</span>
+                </div>
+                <div class="h-2 rounded bg-mute-700 mt-1.5" style="width:<%= t[:bar] %>%"></div>
+              </div>
+            <% end %>
+          </div>
+
+          <%# Right: Brain suggestion panel %>
+          <aside class="w-[180px] shrink-0 p-3 border-l border-ink-700/80 bg-ink-900/40 text-[11px] space-y-2">
+            <div class="flex items-center gap-1.5 text-brand-300 font-semibold">
+              <%= icon "sparkles", size: 12 %>AI draft
+            </div>
+            <div class="card p-2 space-y-1">
+              <% [100, 85, 70].each do |w| %>
+                <div class="h-2 rounded bg-mute-700" style="width:<%= w %>%"></div>
+              <% end %>
+            </div>
+            <button class="w-full h-7 rounded-md bg-brand-500/[0.15] border border-brand-500/30 text-brand-200 font-semibold">
+              Insert reply
+            </button>
+            <div class="text-[9px] font-mono text-mute-500">Sources · 2</div>
+            <div class="space-y-1">
+              <% [80, 72].each do |w| %>
+                <div class="h-1.5 rounded bg-cy-500/40" style="width:<%= w %>%"></div>
+              <% end %>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="max-w-[1200px] mx-auto px-6 mt-16">
+    <p class="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-mute-500 text-center mb-5">
+      Implemented modules in this project
+    </p>
+    <div class="flex items-center justify-center gap-2 flex-wrap">
+      <% ["Auth", "Widget API", "Realtime inbox", "RAG", "SLA", "Escalation", "GraphQL"].each do |module_name| %>
+        <span class="px-3 py-1.5 rounded-md bg-ink-800 border border-ink-700 text-[12px] font-semibold text-mute-300"><%= module_name %></span>
+      <% end %>
+    </div>
+  </div>
+</section>

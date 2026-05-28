@@ -1,0 +1,33 @@
+<%# Conversation action buttons — dark UI. %>
+<div class="flex flex-wrap items-center gap-1.5">
+  <% btn_s = "h-8 px-3 rounded-md text-[12.5px] font-medium bg-ink-800 border border-ink-700 hover:border-ink-600 text-mute-200 transition-colors cursor-pointer" %>
+
+  <% if conversation.status_active? %>
+    <%= button_to snooze_conversation_path(conversation), method: :patch,
+          class: btn_s, form: { class: "inline" } do %>
+      <%= icon "clock", size: 14, class: "inline mr-1" %>Snooze
+    <% end %>
+    <%= button_to close_conversation_path(conversation), method: :patch,
+          class: btn_s, form: { class: "inline" } do %>
+      <%= icon "check-check", size: 14, class: "inline mr-1" %>Close
+    <% end %>
+  <% else %>
+    <%= button_to reopen_conversation_path(conversation), method: :patch,
+          class: btn_s, form: { class: "inline" } do %>
+      <%= icon "refresh-cw", size: 14, class: "inline mr-1" %>Reopen
+    <% end %>
+  <% end %>
+
+  <% if conversation.ticket.blank? %>
+    <%= button_to escalate_conversation_path(conversation), method: :post,
+          class: "h-8 px-3 rounded-md text-[12.5px] font-semibold bg-am-500/15 border border-am-500/30 hover:border-am-500/50 text-am-300 transition-colors cursor-pointer",
+          form: { class: "inline" } do %>
+      <%= icon "arrow-up-circle", size: 14, class: "inline mr-1" %>Escalate
+    <% end %>
+  <% else %>
+    <%= link_to ticket_path(conversation.ticket),
+          class: "h-8 px-3 rounded-md text-[12.5px] font-medium bg-am-500/10 border border-am-500/20 text-am-400 flex items-center gap-1.5" do %>
+      <%= icon "ticket", size: 14 %>Ticket #<%= conversation.ticket.id %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,18 @@
+# Action Cable pub/sub adapter config.
+#
+# We use Redis in dev too (not `async`) so dev mirrors prod and we catch
+# multi-process broadcast bugs early. The cost is one Redis connection per
+# Rails process — negligible.
+
+development:
+  adapter: redis
+  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
+  channel_prefix: support_mind_development
+
+test:
+  adapter: test
+
+production:
+  adapter: redis
+  url: <%= ENV.fetch("REDIS_URL") %>
+  channel_prefix: support_mind_production

@@ -1,0 +1,171 @@
+# SupportMind AI — development orchestration
+#
+# Usage:
+#   docker compose up                 # start everything (foreground)
+#   docker compose up -d              # detached
+#   docker compose logs -f web        # tail logs for one service
+#   docker compose exec web bash      # shell into the rails container
+#   docker compose down               # stop & remove containers (volumes preserved)
+#   docker compose down -v            # also wipe volumes (nuke db data!)
+#
+# Compose's default project name is the directory name (`support_mind`).
+# Containers are named `support_mind-<service>-1`.
+
+services:
+  # ----------------------------------------------------------------
+  # PostgreSQL with pgvector (vector search for our RAG pipeline)
+  # ----------------------------------------------------------------
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-supportmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-supportmind_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-supportmind_development}
+    ports:
+      - "5432:5432"     # expose to host so you can connect with psql/DataGrip
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # Must specify -d, otherwise pg_isready checks for a DB named after the
+      # user ("supportmind") which doesn't exist — only $POSTGRES_DB does.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+
+  # ----------------------------------------------------------------
+  # Redis (Sidekiq queue + Rails cache + ActionCable pub/sub)
+  # ----------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+
+  # ----------------------------------------------------------------
+  # Rails web server (Puma)
+  # ----------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      # Workaround: Docker Desktop's internal DNS can't resolve rubygems.org
+      # from inside build containers on this machine. `network: host` makes
+      # the BUILD use the host's network stack (and therefore host DNS).
+      # Runtime DNS is handled by the `dns:` setting on each service.
+      network: host
+    restart: unless-stopped
+    # Startup chain (idempotent):
+    #   1. bundle check / install — populates the bundle_cache volume
+    #   2. clear stale Puma pid file (left after ungraceful shutdown)
+    #   3. db:prepare — creates DB if missing, runs migrations
+    #   4. start Puma
+    # db:prepare (dev) + db:prepare RAILS_ENV=test (test) ensures both DBs
+    # exist before tests run. Both are idempotent — no-op when up-to-date.
+    command: bash -c "(bundle check || bundle install) && rm -f tmp/pids/server.pid && bin/rails db:prepare && RAILS_ENV=test bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    # Host port 3001 → container port 3000 (host's 3000 is used by another project).
+    ports:
+      - "3001:3000"
+    volumes:
+      - .:/app                      # bind: live code reload
+      - bundle_cache:/usr/local/bundle  # named: persist gems across rebuilds
+      - rails_tmp:/app/tmp          # named: keep pids/cache fast (not on bind mount)
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER:-supportmind}:${POSTGRES_PASSWORD:-supportmind_dev_pw}@db:5432/${POSTGRES_DB:-supportmind_development}
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-supportmind}:${POSTGRES_PASSWORD:-supportmind_dev_pw}@db:5432/${POSTGRES_DB:-supportmind_development}_test
+      REDIS_URL: redis://redis:6379/0
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stdin_open: true                # allows `binding.irb` / `byebug` from logs
+    tty: true
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+
+  # ----------------------------------------------------------------
+  # Sidekiq worker (same image as web, different command)
+  # ----------------------------------------------------------------
+  sidekiq:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      # Workaround: Docker Desktop's internal DNS can't resolve rubygems.org
+      # from inside build containers on this machine. `network: host` makes
+      # the BUILD use the host's network stack (and therefore host DNS).
+      # Runtime DNS is handled by the `dns:` setting on each service.
+      network: host
+    restart: unless-stopped
+    # Wait for `web` to have installed gems into the shared bundle_cache volume,
+    # then start Sidekiq.
+    command: bash -c "(bundle check || bundle install) && bundle exec sidekiq"
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+      - rails_tmp:/app/tmp
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER:-supportmind}:${POSTGRES_PASSWORD:-supportmind_dev_pw}@db:5432/${POSTGRES_DB:-supportmind_development}
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-supportmind}:${POSTGRES_PASSWORD:-supportmind_dev_pw}@db:5432/${POSTGRES_DB:-supportmind_development}_test
+      REDIS_URL: redis://redis:6379/0
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    profiles:
+      - sidekiq   # only starts with `docker compose --profile sidekiq up`
+
+  # ----------------------------------------------------------------
+  # Tailwind CSS watcher (rebuilds CSS on save)
+  # ----------------------------------------------------------------
+  css:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      # Workaround: Docker Desktop's internal DNS can't resolve rubygems.org
+      # from inside build containers on this machine. `network: host` makes
+      # the BUILD use the host's network stack (and therefore host DNS).
+      # Runtime DNS is handled by the `dns:` setting on each service.
+      network: host
+    restart: unless-stopped
+    command: bin/rails tailwindcss:watch
+    volumes:
+      - .:/app
+      - bundle_cache:/usr/local/bundle
+      - rails_tmp:/app/tmp
+    environment:
+      RAILS_ENV: development
+    depends_on:
+      - web
+    profiles:
+      - css       # only starts with `docker compose --profile css up`
+
+volumes:
+  db_data:
+  redis_data:
+  bundle_cache:
+  rails_tmp:

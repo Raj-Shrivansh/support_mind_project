@@ -1,0 +1,27 @@
+<%# Delta pill — shows a positive/negative change indicator.
+    Locals:
+      value    : String like "+12" or "-18s" or "+4.1pp"
+      inverted : Boolean — when true, negative means GOOD (e.g., for FRT lower = better)
+      good     : Override the good/bad detection (optional) %>
+
+<%
+  value    ||= "+0"
+  inverted = local_assigns.fetch(:inverted, false)
+  num_val  = value.to_s.gsub(/[^-0-9.]/, "").to_f
+  positive = num_val >= 0
+
+  if local_assigns.key?(:good)
+    is_good = local_assigns[:good]
+  else
+    is_good = inverted ? !positive : positive
+  end
+
+  arrow_icon = positive ? "trending-up" : "trending-down"
+  classes = is_good \
+    ? "bg-em-500/[0.12] text-em-400 border-em-500/30" \
+    : "bg-am-500/[0.12] text-am-400 border-am-500/30"
+%>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10.5px] font-semibold border <%= classes %>">
+  <%= icon arrow_icon, size: 12 %>
+  <%= value %>
+</span>
